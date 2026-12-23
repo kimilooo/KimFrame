@@ -57,7 +57,9 @@ class Integration(unittest.TestCase):
         cls.root = cls.base / "render"
         film = fixture()
         film["size"] = [72,128]
-        k.build(film, cls.root)
+        from test_intake import answered
+        brief=answered(cls.base/"brief",film)
+        k.build(film, cls.root,brief=brief)
         # Synthetic PNG placeholders exercise validation only. No real handoff.
         for i, path in enumerate((cls.root / "art").glob("*.txt")):
             subprocess.run(["ffmpeg","-loglevel","error","-f","lavfi","-i",
@@ -160,7 +162,7 @@ class Integration(unittest.TestCase):
     def test_art_transfer(self):
         dest = self.base / "copy"
         p = media.read(self.root / "film.json")
-        k.build(p, dest, plan=True, art_from=self.root)
+        k.build(p, dest, plan=True, art_from=self.root, brief=media.read(self.root/'brief.json'))
         self.assertEqual(media.sha(self.root / "art/cast-mina.png"), media.sha(dest / "art/cast-mina.png"))
 
     def test_delivery(self):

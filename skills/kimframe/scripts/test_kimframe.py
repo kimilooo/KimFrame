@@ -26,7 +26,7 @@ class Tests(unittest.TestCase):
 import kimframe as k, tempfile, json
 class FilmTests(unittest.TestCase):
     def setUp(self):
-        self.p=json.loads((k.ROOT.parent/'references/example.json').read_text())
+        self.p=json.loads((k.ROOT.parent/'references/example.json').read_text(encoding='utf8'))
     def test_gate(self):
         self.p['answers'].pop()
         with self.assertRaises(ValueError): k.validate(self.p)
@@ -39,7 +39,7 @@ class FilmTests(unittest.TestCase):
     def test_plan(self):
         with tempfile.TemporaryDirectory() as t:
             path=Path(t)/'out'
-            k.build(self.p,path,True)
+            k.build(self.p,path,True,demo=True)
             self.assertTrue((path/'camera.json').exists())
             self.assertTrue((path/'script.txt').exists())
             self.assertFalse((path/'preview.mp4').exists())
@@ -49,7 +49,9 @@ class FilmTests(unittest.TestCase):
             self.p['size']=[72,128]
             self.p['total_frames']=8
             for s in self.p['shots']: s['frames']=4
-            k.build(self.p,path)
+            from test_intake import answered
+            brief=answered(Path(t)/"brief", self.p)
+            k.build(self.p,path,brief=brief)
             self.assertTrue((path/'preview.mp4').stat().st_size)
             subprocess.run([sys.executable,'-B',str(path/'camera.py'),'previs',str(path/'film.json'),
                             str(path.parent/'repeated')],cwd=t,check=True)
@@ -58,7 +60,7 @@ class FilmTests(unittest.TestCase):
 
 class ArtTests(unittest.TestCase):
     def setUp(self):
-        self.p=json.loads((k.ROOT.parent/'references/keeper.json').read_text())
+        self.p=json.loads((k.ROOT.parent/'references/keeper.json').read_text(encoding='utf8'))
         self.actor=self.p['shots'][1]['stage']['players']['mina']
     def test_wardrobe(self):
         self.p['art']['cast']['mina']['looks']['day']='white shirt'
@@ -78,9 +80,9 @@ class ArtTests(unittest.TestCase):
     def test_bundle(self):
         with tempfile.TemporaryDirectory() as t:
             path=Path(t)/'artfilm'
-            k.build(self.p,path,True)
+            k.build(self.p,path,True,demo=True)
             folder=path/'shot-02'
             self.assertEqual(len(list((path/'art').glob('*.txt'))),7)
-            self.assertIn('1.500s',(folder/'prompt.txt').read_text())
-            self.assertIn('copper pin',(folder/'prompt.txt').read_text())
-            self.assertIn('cast-mina', json.loads((folder/'references.json').read_text()))
+            self.assertIn('1.500s',(folder/'prompt.txt').read_text(encoding='utf8'))
+            self.assertIn('copper pin',(folder/'prompt.txt').read_text(encoding='utf8'))
+            self.assertIn('cast-mina', json.loads((folder/'references.json').read_text(encoding='utf8')))

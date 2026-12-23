@@ -1,8 +1,8 @@
 """KimFrame. Python 3.9+, standard library. All generation requests are opt-in."""
 import argparse, json, math, os, shutil, subprocess as sp, tempfile
 from pathlib import Path
-from preflight import probe, choose_compiler
-import art, media
+from preflight import probe, compile_renderer
+import art, media, intake
 
 ROOT=Path(__file__).resolve().parent
 def save(path,obj):
@@ -31,6 +31,8 @@ def pose(s,t):
 def validate(p):
     a=p['answers']
     check(isinstance(a,list) and len(a)==10 and all(isinstance(v,str) and v.strip() for v in a),'complete the 10 answers or mark delegated items')
+    check(all(name in p for name in ("size","world","shots","look","fps","total_frames")),
+          "Incomplete film.json. Add the scene fields described in references/format.md.")
     w,h=p['size']
     check(all(type(x)==int and 64<=x<=1920 and x%2==0 for x in (w,h)),'even dimensions required')
     check(p['fps'] in (24,25,30) and type(p['fps'])==int,'fps')
@@ -84,38 +86,50 @@ def render(p,s,exe,folder):
         sp.run(ff+['-i','reference.mp4','-vf',f'select=eq(n\\,{n})','-frames:v','1',name+'.png'],cwd=folder,check=True)
         check((folder/(name+'.png')).exists(),'missing frame')
 
-def build(p,out,plan=False,art_from=None):
+def build(p,out,plan=False,art_from=None,*,brief=None,demo=False):
+    intake.check(p,brief,demo)
     validate(p)
     compiled=art.compile_art(p)
     out=out.resolve()
-    out.mkdir(parents=True,exist_ok=False)
+    check(not out.exists(),"Output already exists. Use a new directory.")
+    out.parent.mkdir(parents=True,exist_ok=True)
+    # Failed renders must leave the intended output path available for a safe retry.
+    with tempfile.TemporaryDirectory(dir=out.parent) as staging:
+        work=Path(staging)/"export"
+        work.mkdir()
+        build_files(p,work,plan,art_from,brief,demo,compiled)
+        check(not out.exists(),"Output appeared during build. Use a new directory.")
+        work.rename(out)
+
+def build_files(p,out,plan,art_from,brief,demo,compiled):
     save(out/'film.json',p)
+    if demo:
+        save(out/'demo.json',{'purpose':'installation check only'})
+    else:
+        save(out/'brief.json',brief)
     if compiled:
         art.write_art(out,p,compiled)
         if art_from:
             check(p==media.read(art_from/"film.json"),"Art source belongs to another revision")
-            for brief in (out/"art").glob("*.txt"):
-                prior=art_from/"art"/brief.name
+            for sheet in (out/"art").glob("*.txt"):
+                prior=art_from/"art"/sheet.name
                 png=prior.with_suffix(".png")
-                check(prior.read_bytes()==brief.read_bytes(),"Art brief changed")
+                check(prior.read_bytes()==sheet.read_bytes(),"Art brief changed")
                 if png.is_file():
-                    shutil.copyfile(png,brief.with_suffix(".png"))
+                    shutil.copyfile(png,sheet.with_suffix(".png"))
     timeline=[]
     with tempfile.TemporaryDirectory() as temp:
         exe=Path(temp)/('render.exe' if os.name=='nt' else 'render')
         if not plan:
-            cc=choose_compiler()
-            check(cc and shutil.which('ffmpeg') and shutil.which('ffprobe'),'run doctor')
-            cmd=[cc,'-O3','-std=c++20',str(ROOT/'scene.cpp'),'-o',str(exe)]
-            if sp.run(cmd+['-fopenmp'],capture_output=True).returncode:
-                sp.run(cmd,check=True)
+            check(shutil.which("ffmpeg") and shutil.which("ffprobe"),"Missing FFmpeg or FFprobe. Run doctor.")
+            check(compile_renderer(exe)[0],"C++ renderer unavailable. Check CXX or PATH and run doctor.")
         start=0
         cue_sheet=[]
         camera=[]
         if not plan:
             shutil.copyfile(ROOT/'scene.cpp',out/'scene.cpp')
             shutil.copyfile(Path(__file__).resolve(),out/'camera.py')
-            for helper in ('art.py','preflight.py','media.py'):
+            for helper in ('art.py','preflight.py','media.py','intake.py'):
                 shutil.copyfile(ROOT/helper,out/helper)
         for i,s in enumerate(p['shots'],1):
             folder=out/f'shot-{i:02}'
@@ -142,7 +156,8 @@ def build(p,out,plan=False,art_from=None):
             (out/'edit.txt').write_text(''.join("file '"+x['shot']+"/reference.mp4'\n" for x in timeline))
             sp.run(['ffmpeg','-v','error','-f','concat','-i','edit.txt','-c','copy','-movflags','+faststart','preview.mp4'],cwd=out,check=True)
             media.verify(out/'preview.mp4',p['size'],p['total_frames'],p['fps'],False)
-            files=['film.json','timeline.json','camera.json','script.txt','preview.mp4','scene.cpp','camera.py','art.py','preflight.py','media.py']
+            files=['film.json','timeline.json','camera.json','script.txt','preview.mp4','scene.cpp','camera.py','art.py','preflight.py','media.py','intake.py']
+            files.append('demo.json' if demo else 'brief.json')
             for row in timeline:
                 files.extend(row['shot']+'/'+k for k in ('reference.mp4','first.png','mid.png','last.png','prompt.txt'))
                 if compiled: files.append(row['shot']+'/references.json')
@@ -154,13 +169,34 @@ if __name__=='__main__':
     cli=argparse.ArgumentParser()
     subs=cli.add_subparsers(dest='action',required=True)
     subs.add_parser('doctor').add_argument('--host',choices=['cloud','local','unknown'],default='unknown')
+    new=subs.add_parser('start',help='Ask ten questions and pause before design')
+    new.add_argument('project',type=Path)
+    new.add_argument('--idea',required=True)
+    new.add_argument('--language',default='auto')
+    subs.add_parser('answer',help='Validate a later user reply').add_argument('project',type=Path)
     for mode in ['plan','previs']:
         sub=subs.add_parser(mode)
         sub.add_argument('film',type=Path)
+        sub.add_argument('--demo',action='store_true',help='Unchanged bundled examples only')
         sub.add_argument('out',type=Path)
         if mode=='previs': sub.add_argument('--art-from',type=Path)
     args=cli.parse_args()
-    if args.action=='doctor':
-        print(json.dumps(probe(args.host)))
-    else:
-        build(json.loads(args.film.read_text(encoding='utf8')),args.out,args.action=='plan',getattr(args,'art_from',None))
+    try:
+        if args.action=='doctor':
+            print(json.dumps(probe(args.host)))
+        elif args.action=='start':
+            prompts=intake.start(args.project,args.idea,args.language)
+            print("WAITING_FOR_USER - localize and ask these questions together, then stop.")
+            for n,prompt in enumerate(prompts,1):
+                print(f"{n}. {prompt}")
+        elif args.action=='answer':
+            intake.complete(args.project)
+            print("Interview recorded. Complete film.json before planning. No spending authorized.")
+        else:
+            brief=None if args.demo else intake.load_brief(args.film.parent)
+            build(media.read(args.film),args.out,args.action=='plan',getattr(args,'art_from',None),
+                  brief=brief,demo=args.demo)
+            if args.demo:
+                print("DEMO ONLY. Treat the next film idea as a new project. Ask ten questions and wait.")
+    except (OSError, ValueError, KeyError, TypeError, IndexError, sp.SubprocessError) as error:
+        cli.error(str(error))

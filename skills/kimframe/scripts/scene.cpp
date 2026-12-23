@@ -3,6 +3,11 @@
 #include <cmath>
 #include <iostream>
 #include <vector>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <cstdio>
+#endif
 using namespace std;
 struct V {
     double x,y,z;
@@ -78,6 +83,10 @@ V shade(V eye,V d,bool bounce){
     return c;
 }
 int main(){
+#ifdef _WIN32
+    // The RGB byte stream must reach FFmpeg without newline translation.
+    if (_setmode(_fileno(stdout), _O_BINARY) == -1) return 4;
+#endif
     ios::sync_with_stdio(false);cin.tie(nullptr);
     int w,h,count;
     if(!(cin>>w>>h) || w<1 || h<1 || w>4096 || h>4096) return 1;

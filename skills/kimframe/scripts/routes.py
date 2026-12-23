@@ -12,7 +12,7 @@ def discover(tools):
     """Accept host tool names or MCP tools/list objects. Return hints, never auth claims."""
     grouped = {}
     for tool in tools:
-        name = tool["name"] if isinstance(tool, dict) else tool
+        name = tool.get("name") if isinstance(tool, dict) else tool
         if not isinstance(name, str) or not re.fullmatch(r"[\w.:-]+", name):
             continue
         tail = name.split("__")[-1]

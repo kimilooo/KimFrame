@@ -27,3 +27,8 @@ ledger/
 request.json
 uploads.json
 credentials.json
+
+interview.json
+reply.json
+brief.json
+film.json

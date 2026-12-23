@@ -6,9 +6,9 @@ import tempfile
 from pathlib import Path
 
 
-def install(root):
+def install(root, update_backup=None):
     source = Path(__file__).resolve().parent / "skills" / "kimframe"
-    for required in ("SKILL.md", "scripts/scene.cpp", "scripts/kimframe.py",
+    for required in ("SKILL.md", "scripts/scene.cpp", "scripts/kimframe.py", "scripts/intake.py", "references/interview.md",
                      "references/direction.md", "references/keeper.json"):
         if not (source / required).is_file():
             raise SystemExit("Incomplete checkout: " + required)
@@ -16,8 +16,21 @@ def install(root):
     target = root / "kimframe"
     if root == source or source in root.parents:
         raise SystemExit("Choose a destination outside the source skill")
-    if target.exists() or target.is_symlink():
+    if target.is_symlink() or (target.exists() and update_backup is None):
         raise SystemExit(f"Existing destination, no files replaced: {target}")
+    if update_backup is not None:
+        if not target.is_dir() or not (target / "SKILL.md").is_file():
+            raise SystemExit("No existing KimFrame installation. Use the normal install command.")
+        if "name: kimframe" not in (target / "SKILL.md").read_text(encoding="utf-8").splitlines()[:5]:
+            raise SystemExit("Unrecognized installation. No files replaced.")
+        if target == source or target in source.parents or (target / ".git").exists():
+            raise SystemExit("A checkout must be updated through version control.")
+        backup = update_backup.expanduser()
+        if backup.exists() or backup.is_symlink():
+            raise SystemExit("Choose a fresh backup path.")
+        backup = backup.resolve()
+        if root in backup.parents or source in backup.parents or not backup.parent.is_dir():
+            raise SystemExit("Choose a backup outside the installation under an existing directory.")
     root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         stage = Path(tmp) / "kimframe"
@@ -35,11 +48,23 @@ def install(root):
                 shutil.copyfile(path, dest)
                 if not filecmp.cmp(path, dest, shallow=False):
                     raise SystemExit("Copy failed: " + path.name)
-        stage.rename(target)
+        if update_backup is not None:
+            target.rename(backup)
+        try:
+            stage.rename(target)
+        except BaseException:
+            if update_backup is not None and not target.exists():
+                backup.rename(target)
+            raise
+    if update_backup is not None:
+        print(f"Previous copy saved at {backup}")
     print(target / "SKILL.md")
+    print("For a new film, invoke $kimframe with your idea. Expect ten questions before design.")
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--root", type=Path, required=True, help="Parent directory for installed skills")
-    install(cli.parse_args().root)
+    cli.add_argument("--update-backup", type=Path, help="Move the old copy here before installing")
+    args = cli.parse_args()
+    install(args.root, args.update_backup)

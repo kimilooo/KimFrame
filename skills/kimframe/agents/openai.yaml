@@ -1,8 +1,7 @@
 interface:
   display_name: KimFrame
-  short_description: Choose compatible video tools and direct 3D previews
-  default_prompt: Use $kimframe to direct my film, checking available video tools before ten questions
-    in my language.
+  short_description: Start with ten questions, then direct 3D previews
+  default_prompt: Use $kimframe to start a new film. Check tools, ask ten questions in my language and wait for my reply before designing anything.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

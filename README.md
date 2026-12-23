@@ -6,11 +6,19 @@ KimFrame is an installable filmmaking workflow for AI agents. The agent develops
 
 [Agent instructions](skills/kimframe/SKILL.md) · [Example film](skills/kimframe/references/keeper.json) · [Production checks](skills/kimframe/references/motion.md)
 
+## Start here
+
+**Installation and starting a film are separate actions.** When the tools are installed, start a fresh agent conversation in this project and send one line.
+
+> $kimframe Start a new film. A gardener grows flowers on the moon. Ask me all ten questions in my language and wait for my answers.
+
+A working installation should first present ten questions in chat. No screenplay, footage, demo, uploads or charges should follow until you answer. A new premise after a demonstration starts another interview. For agents without skill discovery, explicitly ask them to open `skills/kimframe/SKILL.md` and follow the new-film section. A local CLI cannot intercept ordinary chat messages on its own.
+
 ## Install with an agent
 
 Give the following message to an agent with read access to this private repository. Choose a workspace where it can run commands. For a planning-only host, give it the instructions and keep the rendering step on a separate worker.
 
-> Install KimFrame from https://github.com/kimilooo/KimFrame using my existing authorized GitHub connection. Read README.md, AGENTS.md and skills/kimframe/SKILL.md first. Check the actual execution host. Use the supported personal skill installer if available, or copy only skills/kimframe to your configured skill root. Preserve existing installations and report conflicts. Run doctor and the offline keeper example in a fresh workspace. Report the installed path, decoded frame count, missing tools and next step in my language. Do not upload media, buy credits or start a provider job.
+> Install KimFrame from https://github.com/kimilooo/KimFrame using my existing authorized GitHub connection. Read README.md, AGENTS.md and skills/kimframe/SKILL.md first. Check the actual execution host. Use the supported personal skill installer if available, or copy only skills/kimframe to your configured skill root. Preserve existing installations and report conflicts. Run doctor on the installed copy. Verify that its help lists start and answer. Report the installed path and missing tools, then show me how to start a new film. If I supplied an idea, ask the ten questions and wait. Do not render a sample unless I explicitly ask for one. Do not upload media, buy credits or start a provider job.
 
 ### Clone and check requirements
 
@@ -29,11 +37,11 @@ python3 -B skills/kimframe/scripts/kimframe.py doctor --host local
 | Comparison and delivery | FFmpeg and FFprobe, write access and enough temporary disk space |
 | Optional generated media | A connected provider with verified input types, quality, cost and user permission |
 
-No Blender, GPU, Python packages or API keys are required for the bundled preview. On a Debian or Ubuntu machine with permission to install system packages, the usual prerequisites are `python3 g++ ffmpeg git`. On macOS use a C++20 compiler and an FFmpeg build with libx264. On Windows use Python 3.9+ and a compatible LLVM or MinGW toolchain with both ffmpeg.exe and ffprobe.exe on PATH. OpenMP is optional. Check the actual toolchain with doctor.
+No Blender, GPU, Python packages or API keys are required for the bundled preview. On a Debian or Ubuntu machine with permission to install system packages, the usual prerequisites are `python3 g++ ffmpeg git`. On macOS use a C++20 compiler and an FFmpeg build with libx264. On Windows use Python 3.9+ and a compatible LLVM or MinGW toolchain with both ffmpeg.exe and ffprobe.exe on PATH. OpenMP is optional. Doctor compiles the actual renderer and checks that FFmpeg and FFprobe round-trip two tiny frames. If the compiler is outside PATH, set CXX to its executable path before running doctor. The Windows renderer uses a binary RGB output stream. Run doctor on the target machine to verify it.
 
 ### Local agents that discover SKILL.md folders
 
-Use one appropriate destination. The included installer makes a copy and refuses an existing destination. It does not edit agent settings, run package managers or contact the network.
+Use one appropriate destination. The included installer makes a copy and refuses an existing destination unless you explicitly choose the backed-up update option. It does not edit agent settings, run package managers or contact the network.
 
 ```sh
 # A local Codex installation using its default user skill directory
@@ -61,20 +69,28 @@ Check for `kimframe/SKILL.md` under the selected root. Refresh skill discovery i
 
 ### Update or uninstall a copied installation
 
-Run `git pull --ff-only` in a clean clone. Inspect changes, back up the previously installed kimframe folder outside the discovery root and move it out of the way. Run the installer again and repeat doctor. Restore the backup if the check fails. To uninstall, remove only the copied kimframe folder from discovery. Managed hosts should use their own update and removal controls.
+Run `git pull --ff-only` in a clean clone. Inspect changes, back up the previously installed kimframe folder outside the discovery root and move it out of the way. Run the installer again and repeat doctor. Alternatively, use the explicit update option below on a copied installation. It keeps the prior version outside the discovery folder, including local fixes. Supply a fresh backup path on the same filesystem. Keep the repository outside the installation and the backup directory.
 
-## Run the eight-second example
+```powershell
+py -3 install.py --root (Join-Path $HOME ".codex/skills") --update-backup (Join-Path $HOME "kimframe-before-update")
+```
+
+Restore the backup if the check fails. To uninstall, remove only the copied kimframe folder from discovery. Managed hosts should use their own update and removal controls.
+
+## Optional installation demo only
 
 Run from the repository root, replacing the working directory below with a fresh private path. The example contains two shots at 24 fps. It demonstrates geometric blocking and text briefs. The sample does not contain finished character artwork.
 
 ```sh
 K="$PWD/skills/kimframe"
 WORK="$(mktemp -d)"
-python3 -B "$K/scripts/kimframe.py" plan "$K/references/keeper.json" "$WORK/plan"
-python3 -B "$K/scripts/kimframe.py" previs "$K/references/keeper.json" "$WORK/previs" --art-from "$WORK/plan"
+python3 -B "$K/scripts/kimframe.py" plan --demo "$K/references/keeper.json" "$WORK/plan"
+python3 -B "$K/scripts/kimframe.py" previs --demo "$K/references/keeper.json" "$WORK/previs" --art-from "$WORK/plan"
 ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=width,height,avg_frame_rate,nb_read_frames,duration "$WORK/previs/preview.mp4"
 echo "$WORK"
 ```
+
+The demo switch only accepts an unchanged bundled example. A demo never creates a production brief. Do not edit it to start a real film.
 
 Expect **360 × 640, 192 decoded frames, 8 seconds**. Review the preview and the first, mid and last PNG for each shot. Output folders must be new to protect earlier runs. A first render may take a while on a low-power CPU. Use even dimensions such as 144 × 256 for early portrait tests.
 
@@ -111,6 +127,45 @@ Use the saved selection as request.selection. Refresh capabilities and fill requ
 
 > $kimframe I want a 45-second vertical animated teaser. Ask the creative questions in my language. Keep all visible text in English. Plan the camera and show me the sheets, code and silent preview before any paid work.
 
+### Interview checkpoint for agents
+
+Run these commands from the repository root in a private workspace. Use separate turns. Keep the installed copy and the checkout on the same version. See [intake and project records](skills/kimframe/references/interview.md).
+
+**Turn one**
+
+```sh
+K="$PWD/skills/kimframe"
+WORK="$(mktemp -d)"
+python3 -B "$K/scripts/kimframe.py" start "$WORK/project" --idea "A gardener grows flowers on the moon" --language en
+echo "$WORK"
+```
+
+The command creates interview.json and an empty reply.json. The agent localizes the ten prompts and **asks them in chat, then stops**. The user can reply naturally. The agent handles the JSON. Keep the directory path for the next turn.
+
+**After the user replies**
+
+Map the answers or explicit delegations into reply.json following the intake guide. Keep unanswered entries empty. Run the following only after all ten slots have been addressed.
+
+```sh
+python3 -B "$K/scripts/kimframe.py" answer "$WORK/project"
+```
+
+The command creates a private brief.json and starter film.json. Add scene data to that file using the [production format](skills/kimframe/references/format.md). Preserve the project ID, idea, language and answers. A changed story requires a new interview. Do not copy the demo answers. If you have an older project, use its actual previous interview to create the records or ask the missing questions. The checks depend on faithful recording by the agent. They cannot verify who typed a response.
+
+```sh
+python3 -B "$K/scripts/kimframe.py" plan "$WORK/project/film.json" "$WORK/plan"
+# Review the design and complete approved artwork before production.
+python3 -B "$K/scripts/kimframe.py" previs "$WORK/project/film.json" "$WORK/previs" --art-from "$WORK/plan"
+```
+
+For Windows, use `py -3` and a fresh path such as `..\my-film` for the project. Quoted paths with spaces are supported. To check that the installed copy has the interview commands, run the following in PowerShell.
+
+```powershell
+py -3 -B "$HOME/.codex/skills/kimframe/scripts/kimframe.py" --help
+```
+
+If start and answer are absent, the agent is using an older copy. Back it up and update the installation. If the host cannot discover copied skills, open the repository as the project and point the agent to its entry file.
+
 The agent asks ten creative questions together and waits for answers or delegated choices. It reuses the brief for a revision. The conversation language, screen text, dialogue and singing are separate settings. The agent writes the screenplay and a film manifest. The CLI consumes structured JSON. It does not interpret free-form prompts on its own.
 
 | File | What to inspect |
@@ -122,7 +177,7 @@ The agent asks ten creative questions together and waits for answers or delegate
 | shot-NN/reference.mp4 | Silent rendered motion input for that shot |
 | preview.mp4 and render.json | Decoded full preview and file fingerprints for review |
 
-The preview folder includes the camera code and its three Python helpers. To rebuild a trusted export from inside that folder run `python3 -B camera.py previs film.json ../rebuild`. The renderer uses spheres and boxes, keyframed motion, a point light and simple floor reflections. It cannot reproduce detailed facial acting, arbitrary meshes or cloth. The agent supplies those appearance and performance instructions separately. See [directing](skills/kimframe/references/direction.md), [art](skills/kimframe/references/art-direction.md) and [scene format](skills/kimframe/references/format.md).
+The production preview folder includes the camera code and its four Python helpers. To rebuild a trusted export from inside that folder run `python3 -B camera.py previs film.json ../rebuild`. The renderer uses spheres and boxes, keyframed motion, a point light and simple floor reflections. It cannot reproduce detailed facial acting, arbitrary meshes or cloth. The agent supplies those appearance and performance instructions separately. See [directing](skills/kimframe/references/direction.md), [art](skills/kimframe/references/art-direction.md) and [scene format](skills/kimframe/references/format.md).
 
 ## Review before generation
 
@@ -166,6 +221,7 @@ The tool copies the original unchanged, checks decoding and timing, and optional
 
 ```sh
 python3 -B -m unittest discover -s skills/kimframe/scripts -v
+python3 -B -m unittest -v test_install
 ```
 
 The suite compiles and renders a small film, validates motion, checks price and repeat controls and exercises local exports. It needs the native tools above. It makes no paid requests. Never commit private media, approval logs, signed URLs or API credentials.

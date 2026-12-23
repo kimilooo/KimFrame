@@ -1,5 +1,5 @@
 # Production contract
-Copy the structure of example.json. The agent creates the film manifest from the conversation. The renderer does not interpret natural language. Keep ten nonempty answers in interview order, including delegated choices. Keep notes in optional fields such as language, screenplay, cast, style and sound_map. Project state travels with film.json.
+After the interview, extend the generated film.json with the scene fields illustrated by example.json. Preserve project_id, idea, language, answers and the sibling brief.json. Never copy example answers or reuse the demo as a project. The agent creates the film manifest from the conversation. The renderer does not interpret natural language. Keep ten nonempty answers in interview order, including delegated choices. Keep notes in optional fields such as language, screenplay, cast, style and sound_map. Project state travels with film.json.
 
 - size is [width,height] in even pixels. Prefer 360 by 640 for portrait CPU drafts or reverse for landscape. fps is 24, 25 or 30. total_frames equals the sum of shot frames. Times are zero-based and end-exclusive.
 - World coordinates use metres with Y up. A camera at positive Z looking toward the origin sees positive X on the right. Keep all cameras outside geometry and avoid looking straight up or down.

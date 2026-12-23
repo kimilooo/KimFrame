@@ -9,6 +9,7 @@ from pathlib import Path
 
 import art
 import kimframe
+import intake
 import motion
 import routes
 from media import read, require, sha, timeline, verify, probe
@@ -27,12 +28,13 @@ def digest(obj):
 
 def review(root):
     p, rows = timeline(root)
+    intake.check(p, intake.load_brief(root))
     kimframe.validate(p)
     design = art.compile_art(p)
     require(design, "Production requires art and stage data")
     bound = read(root / "render.json")
     expected = ["film.json", "timeline.json", "camera.json", "script.txt", "preview.mp4",
-                "scene.cpp", "camera.py", "art.py", "preflight.py", "media.py"]
+                "scene.cpp", "camera.py", "art.py", "preflight.py", "media.py", "intake.py", "brief.json"]
     for row in rows:
         expected.extend(row["shot"] + "/" + f for f in (
             "reference.mp4", "prompt.txt", "references.json", "first.png", "mid.png", "last.png"))
