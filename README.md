@@ -4,7 +4,7 @@
 
 KimFrame is an installable filmmaking workflow for AI agents. The agent develops the story and blocking. A small C++20 renderer plays the camera, lighting and subject movement on the CPU. The agent can then take approved shots to a compatible video generator and finish the edit outside that service.
 
-[راهنمای فارسی](README.fa.md) · [Agent instructions](skills/kimframe/SKILL.md) · [Example film](skills/kimframe/references/keeper.json) · [Production checks](skills/kimframe/references/motion.md)
+[Agent instructions](skills/kimframe/SKILL.md) · [Example film](skills/kimframe/references/keeper.json) · [Production checks](skills/kimframe/references/motion.md)
 
 ## Install with an agent
 
@@ -78,9 +78,38 @@ echo "$WORK"
 
 Expect **360 × 640, 192 decoded frames, 8 seconds**. Review the preview and the first, mid and last PNG for each shot. Output folders must be new to protect earlier runs. A first render may take a while on a low-power CPU. Use even dimensions such as 144 × 256 for early portrait tests.
 
+## Choose a connected video service
+
+When a film starts, the agent checks which Model Context Protocol (MCP) tools are visible to the current host. It verifies access with permitted read-only calls and looks up input types and native quality. It then asks you to choose the website, specific model and generation quality in your own language. Even one connected service still needs your choice. You can choose offline planning at any time.
+
+- **Website first.** If two sites offer the same model, the agent shows them separately. If you name one site, it narrows the list to that site.
+- **Model and mode.** The first input must accept the rendered motion video. An extra style video needs a second video slot. Image-only models cannot stand in for motion control.
+- **Quality.** Select native generation and final delivery separately. If the only available model renders 1080p, a request for 720p never silently switches to a higher-priced job.
+- **Timing and cost.** Check shot durations, reference length, takes, billing unit and quote expiry. The menu can show a pending quote. Generation still requires an exact price and explicit approval.
+- **No access.** A listed tool can be unverified, signed out or unavailable. Continue with an offline preview or connect the requested service later.
+
+For example, the agent could ask “Which video site, model and native quality would you like to use? Pick a listed option or choose a local preview.” Naming only the website should prompt a shorter follow-up with models and sizes for that website.
+
+### For agent developers
+
+The host supplies live observations. The Python helper neither reads credentials nor connects to MCP servers. It filters those observations, retains the exact user choice and checks it again before the handoff. See [provider discovery and selection](skills/kimframe/references/providers.md) for the snapshot schema and the [example request](skills/kimframe/references/request.example.json) for sample fields. Keep all runtime JSON outside this repository.
+
+```sh
+# Optional inventory of tool names from the host
+python3 -B "$K/scripts/routes.py" discover "$WORK/tools.json"
+
+# Compare verified model capabilities with the user's constraints
+python3 -B "$K/scripts/routes.py" menu "$WORK/snapshot.json"
+
+# Only after a choice, write it separately from the proposed job
+python3 -B "$K/scripts/routes.py" select "$WORK/snapshot.json" --choice "$WORK/choice.json" > "$WORK/selection.json"
+```
+
+Use the saved selection as request.selection. Refresh capabilities and fill request.settings from the proposed generation. The review blocks a missing or mismatched choice, an expired snapshot or an unsupported route. The selection is a consistency check. It does not authenticate the user or grant spending permission. Older job files must go through selection before a fresh paid request. Existing offline projects do not need migration.
+
 ## Start a real film
 
-> $kimframe I want a 45-second vertical animated teaser. Ask the creative questions in Persian. Keep all visible text in English. Plan the camera and show me the sheets, code and silent preview before any paid work.
+> $kimframe I want a 45-second vertical animated teaser. Ask the creative questions in my language. Keep all visible text in English. Plan the camera and show me the sheets, code and silent preview before any paid work.
 
 The agent asks ten creative questions together and waits for answers or delegated choices. It reuses the brief for a revision. The conversation language, screen text, dialogue and singing are separate settings. The agent writes the screenplay and a film manifest. The CLI consumes structured JSON. It does not interpret free-form prompts on its own.
 

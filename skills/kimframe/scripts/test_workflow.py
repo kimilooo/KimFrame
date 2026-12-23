@@ -65,6 +65,7 @@ class Integration(unittest.TestCase):
                             str(path.with_suffix(".png"))],check=True)
         cls.req = media.read(k.ROOT.parent / "references/request.example.json")
         cls.req["expires"] = int(time.time()) + 1800
+        cls.req["capabilities"].update(status="verified", valid_until=cls.req["expires"])
         for name, entry in cls.req["uploads"].items():
             entry["sha256"] = media.sha(cls.root/name/"reference.mp4")
 
@@ -132,7 +133,7 @@ class Integration(unittest.TestCase):
                 handoff.prepare(self.root, req)
 
     def test_dual_video(self):
-        self.r["settings"]["style"] = True
+        self.r["settings"]["style"] = self.r["selection"]["style"] = True
         for i in [1,2]:
             name = "shot-0"+str(i)
             style = self.root / name / "style.mp4"

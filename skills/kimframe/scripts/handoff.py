@@ -10,6 +10,7 @@ from pathlib import Path
 import art
 import kimframe
 import motion
+import routes
 from media import read, require, sha, timeline, verify, probe
 
 
@@ -81,12 +82,13 @@ def prepare(root, request):
         art.fields(spec, "vocal_language voice")
     require(type(request["expires"]) is int and request["expires"] > time.time(), "Expired quote")
     require(request["unit"] == spec["unit"] == model["unit"], "Mixed billing units")
+    selected = spec.get("shots", [row["shot"] for row in rows])
+    require(isinstance(selected, list) and selected and selected == [
+        row["shot"] for row in rows if row["shot"] in selected], "Invalid shot selection")
+    routes.validate(request, [(r["end"]-r["start"])/p["fps"] for r in rows if r["shot"] in selected])
     proof = review(root)
     jobs = motion.build(root, request["uploads"], model, spec["resolution"], spec["style"])
     costs = request["per_take"]
-    selected = spec.get("shots", [j["shot"] for j in jobs])
-    require(isinstance(selected, list) and selected and selected == [
-        j["shot"] for j in jobs if j["shot"] in selected], "Invalid shot selection")
     jobs = [j for j in jobs if j["shot"] in selected]
     require(set(costs) == set(selected), "Quote exactly the selected shots")
     total = Decimal(0)
@@ -104,7 +106,7 @@ def prepare(root, request):
     require(total == amount(request["quoted_total"]), "Quote does not match sum of takes")
     require(total <= amount(spec["ceiling"]), "Over approved ceiling")
     return dict(settings=spec, jobs=jobs, evidence=proof, total=str(total),
-                expires=request["expires"], request_digest=digest(request))
+                expires=min(request["expires"], model["valid_until"]), request_digest=digest(request))
 
 
 def reserve(packet, approval, ledger):

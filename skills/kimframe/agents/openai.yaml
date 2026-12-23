@@ -1,7 +1,7 @@
 interface:
   display_name: KimFrame
-  short_description: Design film worlds, direct performances and render 3D previews
-  default_prompt: Use $kimframe to direct my film, starting with setup and ten questions
+  short_description: Choose compatible video tools and direct 3D previews
+  default_prompt: Use $kimframe to direct my film, checking available video tools before ten questions
     in my language.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
