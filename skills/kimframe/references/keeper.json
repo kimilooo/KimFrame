@@ -1,0 +1,323 @@
+{
+  "answers": [
+    "A light answers",
+    "families",
+    "vertical",
+    "8s",
+    "station keeper",
+    "signal returns",
+    "relief",
+    "paper collage",
+    "lamp clicks",
+    "no text"
+  ],
+  "size": [
+    360,
+    640
+  ],
+  "fps": 24,
+  "world": {
+    "floor": {
+      "at": [
+        0,
+        -0.1,
+        0
+      ],
+      "half": [
+        8,
+        0.1,
+        10
+      ],
+      "color": [
+        0.27,
+        0.28,
+        0.4
+      ],
+      "shape": "box",
+      "glow": 0
+    },
+    "wall": {
+      "at": [
+        0,
+        2,
+        -2
+      ],
+      "half": [
+        6,
+        2,
+        0.1
+      ],
+      "color": [
+        0.12,
+        0.25,
+        0.32
+      ],
+      "shape": "box",
+      "glow": 0
+    },
+    "coat": {
+      "at": [
+        -0.42,
+        0.68,
+        0
+      ],
+      "half": [
+        0.24,
+        0.68,
+        0.17
+      ],
+      "color": [
+        0.6,
+        0.2,
+        0.04
+      ],
+      "shape": "box",
+      "glow": 0
+    },
+    "head": {
+      "at": [
+        -0.42,
+        1.58,
+        0
+      ],
+      "half": [
+        0.22,
+        0.22,
+        0.22
+      ],
+      "color": [
+        0.87,
+        0.51,
+        0.3
+      ],
+      "shape": "sphere",
+      "glow": 0
+    },
+    "lamp": {
+      "at": [
+        0.56,
+        1.18,
+        0
+      ],
+      "half": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "color": [
+        1,
+        0.5,
+        0.03
+      ],
+      "shape": "sphere",
+      "glow": 3
+    },
+    "desk": {
+      "at": [
+        0.7,
+        0.51,
+        0
+      ],
+      "half": [
+        0.6,
+        0.51,
+        0.34
+      ],
+      "color": [
+        0.36,
+        0.22,
+        0.15
+      ],
+      "shape": "box",
+      "glow": 0
+    }
+  },
+  "total_frames": 192,
+  "look": "Layered cut paper animation.",
+  "shots": [
+    {
+      "frames": 96,
+      "eye": [
+        [
+          0,
+          1.2,
+          3.6
+        ],
+        [
+          0,
+          1.3,
+          2.9
+        ]
+      ],
+      "aim": [
+        [
+          0,
+          1.1,
+          0
+        ],
+        [
+          0,
+          1.1,
+          0
+        ]
+      ],
+      "vfov": 58,
+      "light": [
+        [
+          0.56,
+          1.18,
+          0
+        ],
+        [
+          0.56,
+          1.18,
+          0
+        ]
+      ],
+      "power": 2,
+      "tint": [
+        1,
+        0.36,
+        0.08
+      ],
+      "motion": {},
+      "purpose": "Locate the signal",
+      "cut": "Cut on eye movement",
+      "action": "Mina notices the signal",
+      "camera": "Slow push in",
+      "sound": "One soft relay click",
+      "stage": {
+        "set": "station",
+        "framing": "Medium two-plane composition",
+        "players": {
+          "mina": {
+            "look": "night",
+            "position": "Left of desk, facing right",
+            "want": "an answer",
+            "obstacle": "uncertain signal",
+            "beats": [
+              {
+                "frame": 0,
+                "face": "wait",
+                "eyes": "down",
+                "body": "Hold breath"
+              },
+              {
+                "frame": 72,
+                "face": "notice",
+                "eyes": "snap to lamp",
+                "body": "Chin follows"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "frames": 96,
+      "eye": [
+        [
+          0.2,
+          1.55,
+          1.15
+        ],
+        [
+          0.06,
+          1.56,
+          0.86
+        ]
+      ],
+      "aim": [
+        [
+          -0.42,
+          1.58,
+          0
+        ],
+        [
+          -0.42,
+          1.58,
+          0
+        ]
+      ],
+      "vfov": 58,
+      "light": [
+        [
+          0.56,
+          1.18,
+          0
+        ],
+        [
+          0.56,
+          1.18,
+          0
+        ]
+      ],
+      "power": 2,
+      "tint": [
+        1,
+        0.36,
+        0.08
+      ],
+      "motion": {},
+      "purpose": "Register relief",
+      "cut": "Hold after breath",
+      "action": "She recognizes the reply",
+      "camera": "Slow push in",
+      "sound": "Quiet exhale",
+      "stage": {
+        "set": "station",
+        "framing": "Close-up, keep gaze screen right",
+        "players": {
+          "mina": {
+            "look": "night",
+            "position": "Left of desk, facing right",
+            "want": "an answer",
+            "obstacle": "uncertain signal",
+            "beats": [
+              {
+                "frame": 0,
+                "face": "notice",
+                "eyes": "at lamp",
+                "body": "Hold still"
+              },
+              {
+                "frame": 36,
+                "face": "relief",
+                "eyes": "soften",
+                "body": "Shoulders fall on exhale"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "art": {
+    "palette": "petrol blue, marigold, copper",
+    "texture": "fibrous edges",
+    "light": "cool ambient, amber lamp right",
+    "avoid": "gloss or lettering",
+    "sets": {
+      "station": {
+        "layout": "Keeper left of oak desk, teal back wall",
+        "landmarks": "round signal lamp on desk at screen right",
+        "mood": "quiet before dawn"
+      }
+    },
+    "cast": {
+      "mina": {
+        "name": "Mina",
+        "identity": "Adult keeper with short black curls and a triangular chin",
+        "gesture": "left shoulder leads",
+        "looks": {
+          "night": "ochre wool coat, copper pin on left lapel"
+        },
+        "faces": {
+          "wait": "jaw set, eyebrows angled in",
+          "notice": "inner brows rise, lips part",
+          "relief": "cheeks lift, mouth softens"
+        }
+      }
+    }
+  }
+}

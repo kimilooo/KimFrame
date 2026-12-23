@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "provider":"demo", "model":"demo-video", "batch":"example-01",
+    "aspect_ratio":"9:16", "resolution":"720p", "source":[720,1280],
+    "delivery":[720,1280], "style":false, "takes":1, "text_language":"none",
+    "soundtrack":"none", "unit":"demo-credits", "ceiling":"2.50"
+  },
+  "capabilities": {
+    "provider":"demo", "id":"demo-video", "unit":"demo-credits",
+    "medias":[{"roles":["video_references"]}],
+    "parameters":[{"name":"resolution","options":["720p"]}],
+    "ratios":["9:16"], "pixels":{"720p":{"9:16":[720,1280]}},
+    "max_videos":2, "max_takes":1, "max_reference_seconds":8, "durations":[4]
+  },
+  "uploads":{
+    "shot-01":{"motion":"video-1","sha256":"REPLACE"},
+    "shot-02":{"motion":"video-2","sha256":"REPLACE"}
+  },
+  "expires":0, "unit":"demo-credits",
+  "per_take":{"shot-01":"1.25","shot-02":"1.25"}, "quoted_total":"2.50"
+}

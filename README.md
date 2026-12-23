@@ -1,2 +1,142 @@
 # KimFrame
-Agent-driven filmmaking with a multilingual brief, C++ 3D previsualization, shot-level motion references, cost review and offline finishing. No Blender required.
+
+**Turn an idea into a shot plan you can watch before you pay for video.**
+
+KimFrame is an installable filmmaking workflow for AI agents. The agent develops the story and blocking. A small C++20 renderer plays the camera, lighting and subject movement on the CPU. The agent can then take approved shots to a compatible video generator and finish the edit outside that service.
+
+[راهنمای فارسی](README.fa.md) · [Agent instructions](skills/kimframe/SKILL.md) · [Example film](skills/kimframe/references/keeper.json) · [Production checks](skills/kimframe/references/motion.md)
+
+## Install with an agent
+
+Give the following message to an agent with read access to this private repository. Choose a workspace where it can run commands. For a planning-only host, give it the instructions and keep the rendering step on a separate worker.
+
+> Install KimFrame from https://github.com/kimilooo/KimFrame using my existing authorized GitHub connection. Read README.md, AGENTS.md and skills/kimframe/SKILL.md first. Check the actual execution host. Use the supported personal skill installer if available, or copy only skills/kimframe to your configured skill root. Preserve existing installations and report conflicts. Run doctor and the offline keeper example in a fresh workspace. Report the installed path, decoded frame count, missing tools and next step in my language. Do not upload media, buy credits or start a provider job.
+
+### Clone and check requirements
+
+Use an account with repository read access. Use the existing Git credential manager or SSH agent. Keep access tokens out of chat and clone URLs.
+
+```sh
+git clone https://github.com/kimilooo/KimFrame.git
+cd KimFrame
+python3 -B skills/kimframe/scripts/kimframe.py doctor --host local
+```
+
+| Stage | Tools |
+| --- | --- |
+| Interview, screenplay, planning | An agent and Python 3.9+ for the CLI |
+| CPU preview | g++, clang++ or c++ with C++20, FFmpeg with libx264 and FFprobe on PATH |
+| Comparison and delivery | FFmpeg and FFprobe, write access and enough temporary disk space |
+| Optional generated media | A connected provider with verified input types, quality, cost and user permission |
+
+No Blender, GPU, Python packages or API keys are required for the bundled preview. On a Debian or Ubuntu machine with permission to install system packages, the usual prerequisites are `python3 g++ ffmpeg git`. On macOS use a C++20 compiler and an FFmpeg build with libx264. On Windows use Python 3.9+ and a compatible LLVM or MinGW toolchain with both ffmpeg.exe and ffprobe.exe on PATH. OpenMP is optional. Check the actual toolchain with doctor.
+
+### Local agents that discover SKILL.md folders
+
+Use one appropriate destination. The included installer makes a copy and refuses an existing destination. It does not edit agent settings, run package managers or contact the network.
+
+```sh
+# A local Codex installation using its default user skill directory
+python3 install.py --root "${CODEX_HOME:-$HOME/.codex}/skills"
+
+# Alternative for an agent configured for a project skill directory
+python3 install.py --root /absolute/path/to/your/project/.agents/skills
+```
+
+Windows PowerShell example for a local Codex installation with a default home directory
+
+```powershell
+py -3 install.py --root (Join-Path $HOME ".codex/skills")
+py -3 -B "$HOME/.codex/skills/kimframe/scripts/kimframe.py" doctor --host local
+```
+
+Check for `kimframe/SKILL.md` under the selected root. Refresh skill discovery in the host if necessary. Invoke `$kimframe` where named skills are supported. For agents without discovery, attach the folder as project context or tell the agent to read the entry file and use its relative paths. Copying files alone does not register a skill in a managed account.
+
+### Cloud and managed agents
+
+1. Give the workspace read access to this repository. Use its supported skill import or personal installation workflow for the folder `skills/kimframe`. If the workspace is disposable, keep the repository connected and read that directory at the start of each session.
+2. Run doctor with `--host cloud` when the worker is verified to be remote. A remote chat can still be controlling your laptop. Use `--host unknown` when uncertain. Unknown selects planning only.
+3. Check that the result includes a compiler, h264 and decoded set to true. If tools are missing, provision them only in an authorized worker or run the plan elsewhere. The agent should explain missing tools before asking the creative questions.
+4. Keep the working folder, upload receipts and reservation ledger in private durable storage. Do not use a fresh empty ledger when resuming a job.
+
+### Update or uninstall a copied installation
+
+Run `git pull --ff-only` in a clean clone. Inspect changes, back up the previously installed kimframe folder outside the discovery root and move it out of the way. Run the installer again and repeat doctor. Restore the backup if the check fails. To uninstall, remove only the copied kimframe folder from discovery. Managed hosts should use their own update and removal controls.
+
+## Run the eight-second example
+
+Run from the repository root, replacing the working directory below with a fresh private path. The example contains two shots at 24 fps. It demonstrates geometric blocking and text briefs. The sample does not contain finished character artwork.
+
+```sh
+K="$PWD/skills/kimframe"
+WORK="$(mktemp -d)"
+python3 -B "$K/scripts/kimframe.py" plan "$K/references/keeper.json" "$WORK/plan"
+python3 -B "$K/scripts/kimframe.py" previs "$K/references/keeper.json" "$WORK/previs" --art-from "$WORK/plan"
+ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=width,height,avg_frame_rate,nb_read_frames,duration "$WORK/previs/preview.mp4"
+echo "$WORK"
+```
+
+Expect **360 × 640, 192 decoded frames, 8 seconds**. Review the preview and the first, mid and last PNG for each shot. Output folders must be new to protect earlier runs. A first render may take a while on a low-power CPU. Use even dimensions such as 144 × 256 for early portrait tests.
+
+## Start a real film
+
+> $kimframe I want a 45-second vertical animated teaser. Ask the creative questions in Persian. Keep all visible text in English. Plan the camera and show me the sheets, code and silent preview before any paid work.
+
+The agent asks ten creative questions together and waits for answers or delegated choices. It reuses the brief for a revision. The conversation language, screen text, dialogue and singing are separate settings. The agent writes the screenplay and a film manifest. The CLI consumes structured JSON. It does not interpret free-form prompts on its own.
+
+| File | What to inspect |
+| --- | --- |
+| film.json, script.txt, timeline.json | Brief, action, sound cues and frame-accurate shot intervals |
+| art/index.html and art/*.txt | Design briefs and slots for real approved PNG sheets |
+| scene.cpp, camera.py, camera.json | C++ renderer source, camera logic snapshot and per-frame eye, target, light and field of view |
+| shot-NN/prompt.txt and references.json | Staging, appearance, performance beats and image roles |
+| shot-NN/reference.mp4 | Silent rendered motion input for that shot |
+| preview.mp4 and render.json | Decoded full preview and file fingerprints for review |
+
+The preview folder includes the camera code and its three Python helpers. To rebuild a trusted export from inside that folder run `python3 -B camera.py previs film.json ../rebuild`. The renderer uses spheres and boxes, keyframed motion, a point light and simple floor reflections. It cannot reproduce detailed facial acting, arbitrary meshes or cloth. The agent supplies those appearance and performance instructions separately. See [directing](skills/kimframe/references/direction.md), [art](skills/kimframe/references/art-direction.md) and [scene format](skills/kimframe/references/format.md).
+
+## Review before generation
+
+Use [the request template](skills/kimframe/references/request.example.json) as a schema. Its model and prices are fictional and the quote is expired on purpose. Copy it outside Git, fill it using the live model capabilities and follow [the handoff instructions](skills/kimframe/references/motion.md).
+
+```sh
+python3 -B "$K/scripts/handoff.py" "$WORK/previs" "$WORK/request.json"
+```
+
+- Choose the provider, model, native resolution and pixel size, delivery size, duration, exact shots, takes, quote expiry, currency or credits and maximum total explicitly. A 720p delivery does not authorize buying 1080p. A model with no motion input is incompatible.
+- Complete the art pass before production. Keep PNGs beside the matching briefs. The tool checks local files and hashes. A human still needs to check likeness and continuity.
+- The first video is the rendered camera reference. The optional second video is aligned appearance footage. Compare the provider's media receipts and actual outgoing parameters before submission. Supply approved stills separately. Never silently substitute other inputs.
+- Review displays a digest. After explicit user approval, the agent reserves the exact request once in a persistent ledger. A new price, take, reference, rerun or model requires a new review. After a timeout check the remote job before doing anything else.
+- The scripts are offline. The legacy direct submission switch is disabled. The agent's authorized connector performs the actual generation. Local validation cannot enforce provider billing, prove consent or inspect remote files. Music, vocal takes and image services have independent budgets.
+
+## Finish an existing edit
+
+Keep the full-resolution edit outside Git. Supply its expected dimensions explicitly. This example assumes a 720 × 1280 master with audio matching the preview's overall timing.
+
+```sh
+python3 -B "$K/scripts/deliver.py" "$WORK/previs" "$WORK/final.mp4" "$WORK/delivery" \
+  --size 720 1280 --audio required --compare --compact --backup
+```
+
+The tool copies the original unchanged, checks decoding and timing, and optionally makes a compact MP4, a verified ZIP of the master and a split screen with the 3D preview on the left. If the timing changed, supply `--map file.json` for frame mapping, including reverse and hold segments. See [editing and sync](skills/kimframe/references/edit.md). The agent performs editorial decisions, beat markers and typography separately. These commands never re-upload the master.
+
+## Troubleshooting
+
+| Symptom | Next action |
+| --- | --- |
+| Private clone returns 404 | Verify the GitHub account and repository permission |
+| doctor reports plan_only | Establish where the shell runs, or continue with the brief and plan |
+| Existing output directory | Select a new directory to preserve the previous export |
+| Missing visual sheets | Create the actual approved PNGs beside the text briefs and inspect them |
+| Unsupported source or stale receipt | Recheck live capabilities and compare media IDs and local hashes |
+| Batch already reserved | Inspect stored job IDs and remote status before considering a new approval |
+| Audio or duration mismatch | Conform the edit to the expected frame count and check the actual soundtrack |
+| Playback link fails | Verify storage and provide a compact file or ZIP without generating new footage |
+
+## Tests
+
+```sh
+python3 -B -m unittest discover -s skills/kimframe/scripts -v
+```
+
+The suite compiles and renders a small film, validates motion, checks price and repeat controls and exercises local exports. It needs the native tools above. It makes no paid requests. Never commit private media, approval logs, signed URLs or API credentials.

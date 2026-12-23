@@ -1,0 +1,166 @@
+"""KimFrame. Python 3.9+, standard library. All generation requests are opt-in."""
+import argparse, json, math, os, shutil, subprocess as sp, tempfile
+from pathlib import Path
+from preflight import probe, choose_compiler
+import art, media
+
+ROOT=Path(__file__).resolve().parent
+def save(path,obj):
+    path.write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf8')
+
+def check(ok,reason):
+    if not ok:
+        raise ValueError(reason)
+
+def point(a):
+    check(isinstance(a,list) and len(a)==3 and all(type(v) in (float,int) and abs(v)<10000 for v in a),'invalid vector')
+    return a
+
+def interp(pair,t):
+    a,b=pair
+    return [x+(y-x)*t for x,y in zip(point(a),point(b))]
+
+def pose(s,t):
+    u=t*t*(3-2*t) if s.get("ease",True) else t
+    eye=interp(s["eye"],u)
+    eye[0]+=s.get("turn",0)*math.sin(math.pi*u)
+    light=interp(s["light"],u)
+    light[1]+=4*s.get("arc",0)*u*(1-u)
+    return u,eye,interp(s["aim"],u),light
+
+def validate(p):
+    a=p['answers']
+    check(isinstance(a,list) and len(a)==10 and all(isinstance(v,str) and v.strip() for v in a),'complete the 10 answers or mark delegated items')
+    w,h=p['size']
+    check(all(type(x)==int and 64<=x<=1920 and x%2==0 for x in (w,h)),'even dimensions required')
+    check(p['fps'] in (24,25,30) and type(p['fps'])==int,'fps')
+    check(0<len(p['world'])<=512 and p['shots'],'empty film or world too large')
+    for obj in p['world'].values():
+        check(obj['shape'] in ('sphere','box') and min(point(obj['half']))>0,'shape')
+        point(obj['at'])
+        check(min(point(obj['color']))>=0 and 0<=obj.get('glow',0)<=100,'material')
+    for s in p['shots']:
+        check(type(s['frames'])==int and 2<=s['frames']<=3600 and 5<=s['vfov']<=130,'frames or lens')
+        check(set(s['motion'])<=set(p['world']),'unknown actor')
+        check(0<=s['power']<=500 and min(point(s['tint']))>=0,'light')
+        for key in ("turn","arc"):
+            check(type(s.get(key,0)) in (float,int) and abs(s.get(key,0))<10000,"invalid camera offset")
+        art.fields(s,"action camera purpose sound cut")
+        for i in range(s['frames']):
+            u=i/(s['frames']-1)
+            _,e,t,_=pose(s,u)
+            check(math.hypot(e[0]-t[0],e[2]-t[2])>.0001,'degenerate camera')
+        for pair in [s['light'],*s['motion'].values()]:
+            interp(pair,0)
+    check(sum(s['frames'] for s in p['shots'])==p['total_frames'],'duration mismatch')
+
+def stream(p,s):
+    yield p['size']
+    for i in range(s['frames']):
+        t=i/(s['frames']-1)
+        u,eye,aim,light=pose(s,t)
+        yield [*eye,*aim,s['vfov'],*light,*s['tint'],s['power'],len(p['world'])]
+        for name,b in p['world'].items():
+            pos=interp(s['motion'][name],u) if name in s['motion'] else b['at']
+            if b.get('follow_light') is True: pos=light
+            yield [int(b['shape']=='box'),*pos,*b['half'],*b['color'],b.get('glow',0)]
+
+def render(p,s,exe,folder):
+    w,h=p['size']
+
+    ff=['ffmpeg','-nostdin','-loglevel','error']
+    with sp.Popen([str(exe)],stdin=sp.PIPE,stdout=sp.PIPE,env={**os.environ,'OMP_NUM_THREADS':'4'}) as r:
+        enc=sp.Popen(ff+['-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(p['fps']),'-i','-','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','reference.mp4'],stdin=r.stdout,cwd=folder)
+        r.stdout.close()
+        try:
+            with r.stdin:
+                for line in stream(p,s):
+                    r.stdin.write((' '.join(map(str,line))+'\n').encode())
+        finally:
+            status=enc.wait()
+        check(r.wait()==0 and status==0,'renderer or encoder failed')
+    media.verify(folder/'reference.mp4',p['size'],s['frames'],p['fps'],False)
+    for name,n in [('first',0),('mid',s['frames']//2),('last',s['frames']-1)]:
+        sp.run(ff+['-i','reference.mp4','-vf',f'select=eq(n\\,{n})','-frames:v','1',name+'.png'],cwd=folder,check=True)
+        check((folder/(name+'.png')).exists(),'missing frame')
+
+def build(p,out,plan=False,art_from=None):
+    validate(p)
+    compiled=art.compile_art(p)
+    out=out.resolve()
+    out.mkdir(parents=True,exist_ok=False)
+    save(out/'film.json',p)
+    if compiled:
+        art.write_art(out,p,compiled)
+        if art_from:
+            check(p==media.read(art_from/"film.json"),"Art source belongs to another revision")
+            for brief in (out/"art").glob("*.txt"):
+                prior=art_from/"art"/brief.name
+                png=prior.with_suffix(".png")
+                check(prior.read_bytes()==brief.read_bytes(),"Art brief changed")
+                if png.is_file():
+                    shutil.copyfile(png,brief.with_suffix(".png"))
+    timeline=[]
+    with tempfile.TemporaryDirectory() as temp:
+        exe=Path(temp)/('render.exe' if os.name=='nt' else 'render')
+        if not plan:
+            cc=choose_compiler()
+            check(cc and shutil.which('ffmpeg') and shutil.which('ffprobe'),'run doctor')
+            cmd=[cc,'-O3','-std=c++20',str(ROOT/'scene.cpp'),'-o',str(exe)]
+            if sp.run(cmd+['-fopenmp'],capture_output=True).returncode:
+                sp.run(cmd,check=True)
+        start=0
+        cue_sheet=[]
+        camera=[]
+        if not plan:
+            shutil.copyfile(ROOT/'scene.cpp',out/'scene.cpp')
+            shutil.copyfile(Path(__file__).resolve(),out/'camera.py')
+            for helper in ('art.py','preflight.py','media.py'):
+                shutil.copyfile(ROOT/helper,out/helper)
+        for i,s in enumerate(p['shots'],1):
+            folder=out/f'shot-{i:02}'
+            folder.mkdir()
+            prompt=(f"{p['look']} {s['action']} {s['camera']}. Match the reference framing, movement and timing. "
+                    f"Vertical field of view {s['vfov']} degrees. One continuous take. {s['sound']}")
+            if compiled:
+                design=compiled[1][i-1]
+                save(folder/'references.json',design['refs'])
+                prompt=design['direction']+' '+prompt.removeprefix(p['look']+' ')
+            (folder/'prompt.txt').write_text(prompt,encoding='utf8')
+            timeline.append(dict(shot=folder.name,start=start,end=start+s['frames'],purpose=s['purpose'],cut=s['cut']))
+            cue_sheet.append(f"{folder.name} [{start},{start+s['frames']}) | {s['purpose']}\n{s['action']}\n{s['camera']} | {s['sound']} | {s['cut']}\n")
+            for n in range(s["frames"]):
+                _,eye,aim,light=pose(s,n/(s['frames']-1))
+                camera.append(dict(frame=start+n,shot=folder.name,eye=eye,aim=aim,light=light,vfov=s["vfov"]))
+            start+=s['frames']
+            if not plan:
+                render(p,s,exe,folder)
+        save(out/'timeline.json',timeline)
+        save(out/'camera.json',camera)
+        (out/'script.txt').write_text('\n'.join(cue_sheet),encoding='utf8')
+        if not plan:
+            (out/'edit.txt').write_text(''.join("file '"+x['shot']+"/reference.mp4'\n" for x in timeline))
+            sp.run(['ffmpeg','-v','error','-f','concat','-i','edit.txt','-c','copy','-movflags','+faststart','preview.mp4'],cwd=out,check=True)
+            media.verify(out/'preview.mp4',p['size'],p['total_frames'],p['fps'],False)
+            files=['film.json','timeline.json','camera.json','script.txt','preview.mp4','scene.cpp','camera.py','art.py','preflight.py','media.py']
+            for row in timeline:
+                files.extend(row['shot']+'/'+k for k in ('reference.mp4','first.png','mid.png','last.png','prompt.txt'))
+                if compiled: files.append(row['shot']+'/references.json')
+            if compiled:
+                files.extend('art/'+q.name for q in sorted((out/'art').glob('*.txt')))
+            save(out/'render.json',{k:media.sha(out/k) for k in files})
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser()
+    subs=cli.add_subparsers(dest='action',required=True)
+    subs.add_parser('doctor').add_argument('--host',choices=['cloud','local','unknown'],default='unknown')
+    for mode in ['plan','previs']:
+        sub=subs.add_parser(mode)
+        sub.add_argument('film',type=Path)
+        sub.add_argument('out',type=Path)
+        if mode=='previs': sub.add_argument('--art-from',type=Path)
+    args=cli.parse_args()
+    if args.action=='doctor':
+        print(json.dumps(probe(args.host)))
+    else:
+        build(json.loads(args.film.read_text(encoding='utf8')),args.out,args.action=='plan',getattr(args,'art_from',None))
