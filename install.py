@@ -9,7 +9,7 @@ from pathlib import Path
 def install(root, update_backup=None):
     source = Path(__file__).resolve().parent / "skills" / "kimframe"
     for required in ("SKILL.md", "scripts/scene.cpp", "scripts/kimframe.py", "scripts/intake.py", "references/interview.md",
-                     "references/direction.md", "references/keeper.json"):
+                     "scripts/studio.py", "references/studio.md", "references/direction.md", "references/keeper.json"):
         if not (source / required).is_file():
             raise SystemExit("Incomplete checkout: " + required)
     root = root.expanduser().resolve()

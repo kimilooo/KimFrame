@@ -8,11 +8,11 @@ from decimal import Decimal
 from pathlib import Path
 
 import art
-import kimframe
-import intake
 import motion
 import routes
-from media import read, require, sha, timeline, verify, probe
+import studio
+from studio import review
+from media import read, require, timeline
 
 
 def amount(value):
@@ -26,41 +26,9 @@ def digest(obj):
                                      separators=(",", ":")).encode()).hexdigest()
 
 
-def review(root):
-    p, rows = timeline(root)
-    intake.check(p, intake.load_brief(root))
-    kimframe.validate(p)
-    design = art.compile_art(p)
-    require(design, "Production requires art and stage data")
-    bound = read(root / "render.json")
-    expected = ["film.json", "timeline.json", "camera.json", "script.txt", "preview.mp4",
-                "scene.cpp", "camera.py", "art.py", "preflight.py", "media.py", "intake.py", "brief.json"]
-    for row in rows:
-        expected.extend(row["shot"] + "/" + f for f in (
-            "reference.mp4", "prompt.txt", "references.json", "first.png", "mid.png", "last.png"))
-    sheets = list(design[0]) + ["board-%02d" % i for i in range(1, len(rows) + 1)]
-    expected.extend("art/" + s + ".txt" for s in sheets)
-    for name in expected:
-        require(sha(root / name) == bound.get(name), "Rebuild modified render: " + name)
-    verify(root / "preview.mp4", p["size"], p["total_frames"], p["fps"], False)
-    images = {}
-    missing = []
-    for key in sheets:
-        file = root / "art" / (key + ".png")
-        if not file.is_file():
-            missing.append(key)
-            continue
-        streams = probe(file)
-        require(len(streams) == 1 and streams[0]["codec_name"] == "png"
-                and int(streams[0]["nb_read_frames"]) == 1, "Invalid PNG: " + key)
-        images[key] = sha(file)
-    require(not missing, "Missing visual sheets: " + ", ".join(missing))
-    require(len(set(images.values())) == len(images), "Duplicate visual sheets")
-    return {"render": digest(bound), "art": images}
-
-
 def prepare(root, request):
     p, rows = timeline(root)
+    decision = studio.permission(root)
     spec, model = request["settings"], request["capabilities"]
     art.fields(spec, "provider model resolution aspect_ratio text_language soundtrack unit batch")
     motion.identifier(spec["batch"])
@@ -89,6 +57,8 @@ def prepare(root, request):
         row["shot"] for row in rows if row["shot"] in selected], "Invalid shot selection")
     routes.validate(request, [(r["end"]-r["start"])/p["fps"] for r in rows if r["shot"] in selected])
     proof = review(root)
+    studio.match(root, proof, decision)
+    proof["decision"] = digest(decision)
     jobs = motion.build(root, request["uploads"], model, spec["resolution"], spec["style"])
     costs = request["per_take"]
     jobs = [j for j in jobs if j["shot"] in selected]

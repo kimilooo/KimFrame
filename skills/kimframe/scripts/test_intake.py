@@ -39,6 +39,8 @@ class Interview(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("WAITING_FOR_USER", proc.stdout)
         self.assertEqual(proc.stdout.count("?"), 10)
+        self.assertNotRegex(proc.stdout.lower(), r"mcp|provider|model|quality|resolution|spending")
+        self.assertIn("prop", intake.questions()[7])
         self.assertEqual({x.name for x in self.project.iterdir()}, {"interview.json","reply.json"})
         self.assertNotEqual(self.cli("answer", self.project).returncode, 0)
         self.assertFalse((self.project/"film.json").exists())

@@ -25,6 +25,8 @@ class InstallTests(unittest.TestCase):
         install.install(self.root, self.backup)
         self.assertTrue((self.backup/"local-edit.txt").exists())
         self.assertTrue((self.target/"scripts/intake.py").exists())
+        self.assertTrue((self.target/"scripts/studio.py").exists())
+        self.assertTrue((self.target/"references/studio.md").exists())
         self.assertFalse((self.target/"local-edit.txt").exists())
 
     def test_reject_backup_inside_skills(self):

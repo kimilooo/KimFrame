@@ -1,6 +1,8 @@
 # Select a video service with the user
 
-## Before the first interview
+## After the user opts in at the studio review
+
+First follow studio.md. Only a current yes after the user has seen the production book opens this phase. Never ask for a site, model, quality or price in the creative interview.
 
 1. Check the current agent's tool registry. Discover native video generation and video-reference operations, including MCP servers with several tools under one name. Follow host-specific instructions. For an MCP client with tools/list, page through all results and preserve the server identity. Use the host's approved discovery method when tools/list is unavailable. The local Python process has no automatic access to the agent's connections.
 2. Group connectors by website and account alias. Inspect tool descriptions and input schemas. Separate generation from stock search, presets, editing, transcription and image-only services. Never treat names, installed apps, workspaces or a public catalog as proof of account access. Keep the same model on different sites separate. If a user rules out a service, skip its account and provider calls.
@@ -20,7 +22,7 @@ Illustrative format using fictional services for a portrait project
 | B | Studio B | Motion Plus | 1080 × 1920 | Motion and style videos | Quote pending |
 | C | Offline | CPU preview | 360 × 640 | Local scene | No provider request |
 
-In question 8 ask which site, model and native quality the user wants. If they pick only the website, narrow the next choices to it. If they specify only 720p, establish whether that means native generation, final delivery or both. When they choose a model with a fixed size, disclose that size. If nothing matches, make offline the only ready option. Label any near matches as conditional and explain the exact tradeoff separately. Never invite the user to drop a required reference or upgrade without a separate change of intent. Keep the 10-slot brief intact. Clarify only missing production settings after the first reply. A selection or delegated recommendation never authorizes a paid job.
+After opt-in ask which site, model and native quality the user wants. If they pick only the website, narrow the next choices to it. If they specify only 720p, establish whether that means native generation, final delivery or both. When they choose a model with a fixed size, disclose that size. If nothing matches, make offline the only ready option. Label any near matches as conditional and explain the exact tradeoff separately. Never invite the user to drop a required reference or upgrade without a separate change of intent. Keep the 10-slot brief intact. Clarify only missing production settings after opt-in. A selection or delegated recommendation never authorizes a paid job.
 
 Discuss separate tools for stills, music, speech and effects only when relevant. Confirm instrumental vs vocal, voice, language, editing location, title language, number of takes and spending cap per service. If the user chooses offline, continue with scenes and the preview without account or quote questions. If generation becomes relevant later, repeat discovery and ask only for missing choices.
 

@@ -13,6 +13,7 @@ import deliver
 import handoff
 import kimframe as k
 import media
+import studio
 
 
 
@@ -57,6 +58,9 @@ class Integration(unittest.TestCase):
         cls.root = cls.base / "render"
         film = fixture()
         film["size"] = [72,128]
+        film["production"] = dict(title="<Keeper>", logline="A light answers.", intention="Hold for relief.")
+        for shot in film["shots"]:
+            shot.update(heading="INT. STATION - NIGHT", screenplay=shot["action"], lighting="Lamp key")
         from test_intake import answered
         brief=answered(cls.base/"brief",film)
         k.build(film, cls.root,brief=brief)
@@ -65,6 +69,8 @@ class Integration(unittest.TestCase):
             subprocess.run(["ffmpeg","-loglevel","error","-f","lavfi","-i",
                             f"color=c=0x{i*987032:06x}:s=72x128","-frames:v","1",
                             str(path.with_suffix(".png"))],check=True)
+        studio.publish(cls.root)
+        studio.decide(cls.root, "yes", "Show video options")
         cls.req = media.read(k.ROOT.parent / "references/request.example.json")
         cls.req["expires"] = int(time.time()) + 1800
         cls.req["capabilities"].update(status="verified", valid_until=cls.req["expires"])
@@ -73,6 +79,58 @@ class Integration(unittest.TestCase):
 
     def setUp(self):
         self.r = copy.deepcopy(self.req)
+
+    def test_studio_book(self):
+        html = (self.root/studio.BOOK).read_text(encoding="utf8")
+        self.assertIn("&lt;Keeper&gt;", html)
+        self.assertNotIn("<Keeper>", html)
+        self.assertIn("INT. STATION", (self.root/"screenplay.txt").read_text())
+        self.assertEqual(media.read(self.root/"shotlist.json")[1]["end"], 192)
+        import re
+        for path in re.findall(r'(?:src|href)="([^"]+)"', html):
+            self.assertTrue((self.root/path).is_file(), path)
+        for name in ("cast-mina", "faces-mina", "board-01", "board-02", "shot-02/reference.mp4"):
+            self.assertIn(name, html)
+
+    def test_scene_data(self):
+        scene = media.read(self.root/"scene.json")
+        self.assertNotIn("answers", scene)
+        self.assertNotIn("idea", scene)
+        self.assertEqual(scene["world"], fixture()["world"])
+        self.assertEqual(scene["shots"][0]["eye"], fixture()["shots"][0]["eye"])
+
+    def test_studio_decision(self):
+        other = self.base / "second"
+        shutil.copytree(self.root, other)
+        old = (other/studio.REPLY).read_bytes()
+        studio.publish(other)
+        with self.assertRaisesRegex(ValueError, "Wait"):
+            handoff.prepare(other, {})
+        (other/studio.REPLY).write_bytes(old)
+        with self.assertRaisesRegex(ValueError, "not approved"):
+            handoff.prepare(other, {})
+        for choice in ("no", "revise"):
+            studio.decide(other, choice, "Please stop")
+            with self.assertRaisesRegex(ValueError, "not approved"):
+                handoff.prepare(other, {})
+            with self.assertRaisesRegex(ValueError, "fresh"):
+                studio.decide(other, "yes", "Change")
+        (other/studio.BOOK).write_text("changed")
+        with self.assertRaisesRegex(ValueError, "Review changed"):
+            handoff.prepare(other, {})
+
+    def test_changed_sheet(self):
+        other = self.base / "changed"
+        shutil.copytree(self.root, other)
+        a, b = [other/"art"/f"board-0{i}.png" for i in (1, 2)]
+        a_bytes = a.read_bytes()
+        a.write_bytes(b.read_bytes())
+        b.write_bytes(a_bytes)
+        with self.assertRaisesRegex(ValueError, "Stale review"):
+            handoff.prepare(other, self.r)
+        (other/studio.REPLY).unlink()
+        with self.assertRaisesRegex(ValueError, "Stale review"):
+            studio.decide(other, "yes", "Proceed")
 
     def test_valid_and_replay(self):
         packet = handoff.prepare(self.root, self.r)

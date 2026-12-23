@@ -103,3 +103,25 @@ def write_art(out,film,compiled):
     article{border-top:1px solid #796791}h2{color:#d1b5ff;font-size:18px}img{width:100%;max-height:520px;object-fit:contain;background:#272138;display:block}
     </style><h1>KimFrame / Art direction</h1><main>"""
     (root/'index.html').write_text(html+''.join(cards)+'</main>',encoding='utf8')
+
+
+def write_story(out, film):
+    """Write the writer's pages before visual development, including in plan mode."""
+    if "production" not in film:
+        return []
+    production = film["production"]
+    fields(production, "title logline intention")
+    pages = [production["title"], production["logline"]]
+    beats = []
+    start = 0
+    for i, shot in enumerate(film["shots"], 1):
+        fields(shot, "heading screenplay lighting")
+        end = start + shot["frames"]
+        pages.append(f'{i:02}  {shot["heading"]}\n\n{shot["screenplay"]}\n\nSound — {shot["sound"]}')
+        beats.append(dict(shot=f"shot-{i:02}", start=start, end=end, heading=shot["heading"],
+                          purpose=shot["purpose"], action=shot["action"], camera=shot["camera"],
+                          lighting=shot["lighting"], sound=shot["sound"], cut=shot["cut"]))
+        start = end
+    (out/"screenplay.txt").write_text("\n\n\n".join(pages)+"\n", encoding="utf8")
+    (out/"shotlist.json").write_text(json.dumps(beats, ensure_ascii=False, indent=2), encoding="utf8")
+    return ["screenplay.txt", "shotlist.json"]

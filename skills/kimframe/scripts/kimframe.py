@@ -107,6 +107,14 @@ def build_files(p,out,plan,art_from,brief,demo,compiled):
         save(out/'demo.json',{'purpose':'installation check only'})
     else:
         save(out/'brief.json',brief)
+    story_files=art.write_story(out,p)
+    if story_files:
+        # A geometry-only view avoids exposing the user's interview in the screening links.
+        geometry={key:p[key] for key in ("size","fps","world","total_frames")}
+        keys=("frames","motion","eye","aim","vfov","light","power","tint","turn","arc","ease")
+        geometry["shots"]=[{key:s[key] for key in keys if key in s} for s in p["shots"]]
+        save(out/"scene.json", geometry)
+        story_files.append("scene.json")
     if compiled:
         art.write_art(out,p,compiled)
         if art_from:
@@ -157,6 +165,7 @@ def build_files(p,out,plan,art_from,brief,demo,compiled):
             sp.run(['ffmpeg','-v','error','-f','concat','-i','edit.txt','-c','copy','-movflags','+faststart','preview.mp4'],cwd=out,check=True)
             media.verify(out/'preview.mp4',p['size'],p['total_frames'],p['fps'],False)
             files=['film.json','timeline.json','camera.json','script.txt','preview.mp4','scene.cpp','camera.py','art.py','preflight.py','media.py','intake.py']
+            files.extend(story_files)
             files.append('demo.json' if demo else 'brief.json')
             for row in timeline:
                 files.extend(row['shot']+'/'+k for k in ('reference.mp4','first.png','mid.png','last.png','prompt.txt'))
@@ -196,6 +205,11 @@ if __name__=='__main__':
             brief=None if args.demo else intake.load_brief(args.film.parent)
             build(media.read(args.film),args.out,args.action=='plan',getattr(args,'art_from',None),
                   brief=brief,demo=args.demo)
+            if not args.demo:
+                if args.action == "plan":
+                    print("Check screenplay, shot list and artwork. Complete visual sheets before screening.")
+                else:
+                    print("3D blocking only. Inspect it, then use studio.py review before offering MCP video.")
             if args.demo:
                 print("DEMO ONLY. Treat the next film idea as a new project. Ask ten questions and wait.")
     except (OSError, ValueError, KeyError, TypeError, IndexError, sp.SubprocessError) as error:

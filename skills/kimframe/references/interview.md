@@ -4,11 +4,11 @@
 
 A test checks the installation. It cannot answer a film interview. In an active KimFrame project or conversation treat a new premise such as “a gardener grows flowers on the moon” as a new film even when it follows a compiler fix or demo. A request to inspect a file, install software or explain a concept alone is not a creative brief. If setup and a new idea arrive together, prioritize the interview and defer the sample.
 
-1. Follow direction.md and providers.md. Report verified host and service status briefly. If a runtime is available, run the following from the skill directory in a new private project folder. Pass the idea as one literal argument using the host's argument API. Never interpolate raw user text into shell commands.
+1. Follow direction.md. Report only the execution host and local tools briefly. If a runtime is available, run the following from the skill directory in a new private project folder. Pass the idea as one literal argument using the host's argument API. Never interpolate raw user text into shell commands.
 
        python3 -B scripts/kimframe.py start PROJECT --idea "A gardener grows flowers on the moon" --language en
 
-2. The command writes interview.json and an empty reply.json, and prints ten English intents. Translate and adapt every question for the user. Use their initial conversation language, including transliteration cues. Keep the counts, purposes and user decisions intact. Include verified video choices in slot 8, native resolution separately from delivery, and offline as an option. Never display internal IDs or ask the user to edit JSON. With no shell, still present the same interview and keep it in conversation until an executor is available.
+2. The command writes interview.json and an empty reply.json, and prints ten English intents. Translate and adapt every question for the user. Use their initial conversation language, including transliteration cues. Keep the counts, purposes and user decisions intact. Use slot 8 for the world and props. Defer all video service choices to the later studio review. Never display internal IDs or ask the user to edit JSON. With no shell, still present the same interview and keep it in conversation until an executor is available.
 3. Show all ten numbered questions to the user in the chat and stop. Text printed to a tool console does not count. Do not outline shots, write scene code, render or order media in this turn. Never fill defaults from the sample.
 
 ## After a subsequent reply

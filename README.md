@@ -6,6 +6,22 @@ KimFrame is an installable filmmaking workflow for AI agents. The agent develops
 
 [Agent instructions](skills/kimframe/SKILL.md) · [Example film](skills/kimframe/references/keeper.json) · [Production checks](skills/kimframe/references/motion.md)
 
+## What happens on a real film
+
+The agent coordinates the following work in order. The first ten questions are about the film. Website, model, native resolution and price decisions come after the screening. If you volunteer technical preferences early, the agent carries them forward.
+
+| Stage | What you receive |
+| --- | --- |
+| Creative interview | Ten questions in your language, then a pause for your answers |
+| Writer and director | A complete screenplay, dramatic intent and a timed shot list |
+| Design and costume | Visual style, character turnarounds, expressions, wardrobe, prop details and locations |
+| Storyboards and camera | One image per shot, staging, light and camera direction |
+| 3D layout and editing | C++ source, scene geometry, camera paths, silent motion clips and cut checks |
+| Screening | A local review page and a choice to keep the package, revise it or explore MCP video |
+| Optional video production | Verified compatible services, model and quality choices, then separate transfer and cost approval |
+
+One agent can perform the roles. It needs appropriate image tools or supplied artwork to finish the illustrated sheets. The CPU renderer provides geometric motion. If an asset is unavailable, you should see completed work and a specific list of gaps. The agent must resolve those gaps before offering video. Paid still work requires separate approval.
+
 ## Start here
 
 **Installation and starting a film are separate actions.** When the tools are installed, start a fresh agent conversation in this project and send one line.
@@ -18,7 +34,7 @@ A working installation should first present ten questions in chat. No screenplay
 
 Give the following message to an agent with read access to this private repository. Choose a workspace where it can run commands. For a planning-only host, give it the instructions and keep the rendering step on a separate worker.
 
-> Install KimFrame from https://github.com/kimilooo/KimFrame using my existing authorized GitHub connection. Read README.md, AGENTS.md and skills/kimframe/SKILL.md first. Check the actual execution host. Use the supported personal skill installer if available, or copy only skills/kimframe to your configured skill root. Preserve existing installations and report conflicts. Run doctor on the installed copy. Verify that its help lists start and answer. Report the installed path and missing tools, then show me how to start a new film. If I supplied an idea, ask the ten questions and wait. Do not render a sample unless I explicitly ask for one. Do not upload media, buy credits or start a provider job.
+> Install KimFrame from https://github.com/kimilooo/KimFrame using my existing authorized GitHub connection. Read README.md, AGENTS.md and skills/kimframe/SKILL.md first. Check the actual execution host. Use the supported personal skill installer if available, or copy only skills/kimframe to your configured skill root. Preserve existing installations and report conflicts. Run doctor on the installed copy. Verify that kimframe.py lists start and answer, and studio.py lists review and decide. Report the installed path and missing tools, then show me how to start a new film. If I supplied an idea, ask the ten questions and wait. Do not render a sample unless I explicitly ask for one. Do not upload media, buy credits or start a provider job.
 
 ### Clone and check requirements
 
@@ -75,7 +91,13 @@ Run `git pull --ff-only` in a clean clone. Inspect changes, back up the previous
 py -3 install.py --root (Join-Path $HOME ".codex/skills") --update-backup (Join-Path $HOME "kimframe-before-update")
 ```
 
-Restore the backup if the check fails. To uninstall, remove only the copied kimframe folder from discovery. Managed hosts should use their own update and removal controls.
+Verify the installed workflow in PowerShell.
+
+```powershell
+py -3 -B "$HOME/.codex/skills/kimframe/scripts/studio.py" --help
+```
+
+Expect both review and decide. Refresh the agent or open a fresh session. Keep the backup until you have compared any local scene.cpp changes. Restore the backup if the check fails. To uninstall, remove only the copied kimframe folder from discovery. Managed hosts should use their own update and removal controls.
 
 ## Optional installation demo only
 
@@ -93,35 +115,6 @@ echo "$WORK"
 The demo switch only accepts an unchanged bundled example. A demo never creates a production brief. Do not edit it to start a real film.
 
 Expect **360 × 640, 192 decoded frames, 8 seconds**. Review the preview and the first, mid and last PNG for each shot. Output folders must be new to protect earlier runs. A first render may take a while on a low-power CPU. Use even dimensions such as 144 × 256 for early portrait tests.
-
-## Choose a connected video service
-
-When a film starts, the agent checks which Model Context Protocol (MCP) tools are visible to the current host. It verifies access with permitted read-only calls and looks up input types and native quality. It then asks you to choose the website, specific model and generation quality in your own language. Even one connected service still needs your choice. You can choose offline planning at any time.
-
-- **Website first.** If two sites offer the same model, the agent shows them separately. If you name one site, it narrows the list to that site.
-- **Model and mode.** The first input must accept the rendered motion video. An extra style video needs a second video slot. Image-only models cannot stand in for motion control.
-- **Quality.** Select native generation and final delivery separately. If the only available model renders 1080p, a request for 720p never silently switches to a higher-priced job.
-- **Timing and cost.** Check shot durations, reference length, takes, billing unit and quote expiry. The menu can show a pending quote. Generation still requires an exact price and explicit approval.
-- **No access.** A listed tool can be unverified, signed out or unavailable. Continue with an offline preview or connect the requested service later.
-
-For example, the agent could ask “Which video site, model and native quality would you like to use? Pick a listed option or choose a local preview.” Naming only the website should prompt a shorter follow-up with models and sizes for that website.
-
-### For agent developers
-
-The host supplies live observations. The Python helper neither reads credentials nor connects to MCP servers. It filters those observations, retains the exact user choice and checks it again before the handoff. See [provider discovery and selection](skills/kimframe/references/providers.md) for the snapshot schema and the [example request](skills/kimframe/references/request.example.json) for sample fields. Keep all runtime JSON outside this repository.
-
-```sh
-# Optional inventory of tool names from the host
-python3 -B "$K/scripts/routes.py" discover "$WORK/tools.json"
-
-# Compare verified model capabilities with the user's constraints
-python3 -B "$K/scripts/routes.py" menu "$WORK/snapshot.json"
-
-# Only after a choice, write it separately from the proposed job
-python3 -B "$K/scripts/routes.py" select "$WORK/snapshot.json" --choice "$WORK/choice.json" > "$WORK/selection.json"
-```
-
-Use the saved selection as request.selection. Refresh capabilities and fill request.settings from the proposed generation. The review blocks a missing or mismatched choice, an expired snapshot or an unsupported route. The selection is a consistency check. It does not authenticate the user or grant spending permission. Older job files must go through selection before a fresh paid request. Existing offline projects do not need migration.
 
 ## Start a real film
 
@@ -150,7 +143,7 @@ Map the answers or explicit delegations into reply.json following the intake gui
 python3 -B "$K/scripts/kimframe.py" answer "$WORK/project"
 ```
 
-The command creates a private brief.json and starter film.json. Add scene data to that file using the [production format](skills/kimframe/references/format.md). Preserve the project ID, idea, language and answers. A changed story requires a new interview. Do not copy the demo answers. If you have an older project, use its actual previous interview to create the records or ask the missing questions. The checks depend on faithful recording by the agent. They cannot verify who typed a response.
+The command creates a private brief.json and starter film.json. Add scene data to that file using the [production format](skills/kimframe/references/format.md). Include the production object and the per-shot heading, screenplay and lighting fields in [the studio guide](skills/kimframe/references/studio.md). Preserve the project ID, idea, language and answers. A changed story requires a new interview. Do not copy the demo answers. If you have an older project, use its actual previous interview to create the records or ask the missing questions. The checks depend on faithful recording by the agent. They cannot verify who typed a response.
 
 ```sh
 python3 -B "$K/scripts/kimframe.py" plan "$WORK/project/film.json" "$WORK/plan"
@@ -170,14 +163,68 @@ The agent asks ten creative questions together and waits for answers or delegate
 
 | File | What to inspect |
 | --- | --- |
+| screenplay.txt, shotlist.json | Full script and the timed breakdown for production projects |
 | film.json, script.txt, timeline.json | Brief, action, sound cues and frame-accurate shot intervals |
 | art/index.html and art/*.txt | Design briefs and slots for real approved PNG sheets |
-| scene.cpp, camera.py, camera.json | C++ renderer source, camera logic snapshot and per-frame eye, target, light and field of view |
+| scene.json, scene.cpp, camera.py, camera.json | C++ renderer source, camera logic snapshot and per-frame eye, target, light and field of view |
 | shot-NN/prompt.txt and references.json | Staging, appearance, performance beats and image roles |
 | shot-NN/reference.mp4 | Silent rendered motion input for that shot |
 | preview.mp4 and render.json | Decoded full preview and file fingerprints for review |
 
 The production preview folder includes the camera code and its four Python helpers. To rebuild a trusted export from inside that folder run `python3 -B camera.py previs film.json ../rebuild`. The renderer uses spheres and boxes, keyframed motion, a point light and simple floor reflections. It cannot reproduce detailed facial acting, arbitrary meshes or cloth. The agent supplies those appearance and performance instructions separately. See [directing](skills/kimframe/references/direction.md), [art](skills/kimframe/references/art-direction.md) and [scene format](skills/kimframe/references/format.md).
+
+## Screening and decision
+
+Run this from the repository root after the full preview and approved PNG sheets exist.
+
+```sh
+python3 -B "$K/scripts/studio.py" review "$WORK/previs"
+```
+
+Open **review.html** from the preview folder. The page links to local media and source files. Keep the folder together and inspect private files before sharing. Show the actual pages, images, camera work and preview to the user. Explain continuity findings and any remaining limitations. Then ask one question in the user's language and stop.
+
+> Would you like to turn these shots into video through MCP, keep this package as it is, or revise it first?
+
+Wait for a later reply. The agent records the matching choice and a relevant excerpt of that reply. Use only one decision at a time. For example, if the user requests a revision, run the following.
+
+```sh
+python3 -B "$K/scripts/studio.py" decide "$WORK/previs" revise --reply "Hold the last shot longer"
+```
+
+- `no` keeps the offline package and stops.
+- `revise` sends the affected shots back for changes. Show a new edition before asking again.
+- `yes` allows the agent to check video options. It grants no permission to upload files or spend credits.
+
+Running review again starts a new decision. Changed artwork, source, timing or review files invalidate the earlier handoff. Checks protect the local workflow. They cannot judge whether an image is artistically correct, verify a user's identity or force a different agent to follow these instructions.
+
+## Choose a connected video service
+
+Only after a completed [screening](#screening-and-decision) and a later yes, the agent checks which Model Context Protocol (MCP) tools are visible to the current host. It verifies access with permitted read-only calls and looks up input types and native quality. It then asks you to choose the website, specific model and generation quality in your own language. Even one connected service still needs your choice. You can choose offline planning at any time.
+
+- **Website first.** If two sites offer the same model, the agent shows them separately. If you name one site, it narrows the list to that site.
+- **Model and mode.** The first input must accept the rendered motion video. An extra style video needs a second video slot. Image-only models cannot stand in for motion control.
+- **Quality.** Select native generation and final delivery separately. If the only available model renders 1080p, a request for 720p never silently switches to a higher-priced job.
+- **Timing and cost.** Check shot durations, reference length, takes, billing unit and quote expiry. The menu can show a pending quote. Generation still requires an exact price and explicit approval.
+- **No access.** A listed tool can be unverified, signed out or unavailable. Continue with an offline preview or connect the requested service later.
+
+For example, the agent could ask “Which video site, model and native quality would you like to use? Pick a listed option or choose a local preview.” Naming only the website should prompt a shorter follow-up with models and sizes for that website.
+
+### For agent developers
+
+The host supplies live observations. The Python helper neither reads credentials nor connects to MCP servers. It filters those observations, retains the exact user choice and checks it again before the handoff. See [provider discovery and selection](skills/kimframe/references/providers.md) for the snapshot schema and the [example request](skills/kimframe/references/request.example.json) for sample fields. Keep all runtime JSON outside this repository.
+
+```sh
+# Optional inventory of tool names from the host
+python3 -B "$K/scripts/routes.py" discover "$WORK/tools.json"
+
+# Compare verified model capabilities with the user's constraints
+python3 -B "$K/scripts/routes.py" menu "$WORK/snapshot.json"
+
+# Only after a choice, write it separately from the proposed job
+python3 -B "$K/scripts/routes.py" select "$WORK/snapshot.json" --choice "$WORK/choice.json" > "$WORK/selection.json"
+```
+
+Use the saved selection as request.selection. Refresh capabilities and fill request.settings from the proposed generation. The review blocks a missing or mismatched choice, an expired snapshot or an unsupported route. The selection is a consistency check. It does not authenticate the user or grant spending permission. Older job files must go through selection before a fresh paid request. Existing offline exports remain usable. A fresh video request requires the current screening and decision.
 
 ## Review before generation
 
@@ -208,6 +255,9 @@ The tool copies the original unchanged, checks decoding and timing, and optional
 
 | Symptom | Next action |
 | --- | --- |
+| The agent ran a demo or skipped questions | Check the active installation for scripts/studio.py and scripts/intake.py. Update it, refresh discovery and start a new conversation with the named prompt above |
+| Missing production screenplay | Add the fields from the studio guide to the actual project. Rebuild the plan and preview in new directories |
+| Stale review | Check the changed files and present the complete new edition to the user |
 | Private clone returns 404 | Verify the GitHub account and repository permission |
 | doctor reports plan_only | Establish where the shell runs, or continue with the brief and plan |
 | Existing output directory | Select a new directory to preserve the previous export |

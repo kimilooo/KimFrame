@@ -4,7 +4,7 @@ A new story idea, even a short informal sentence after a successful demo, starts
 
 For a film request, read [the workflow](skills/kimframe/SKILL.md) and its linked references. Run its commands relative to skills/kimframe. Keep each production in a private workspace outside this checkout. An installation request permits only the requested installation and local verification. A demonstration uses the shipped example and no external services.
 
-For new video work, read [the provider guide](skills/kimframe/references/providers.md) before the ten-question interview. Use the current host's verified MCP catalog, ask for the service, model and native quality, and keep the final export size separate. A connection alone never authorizes spending.
+Keep the interview creative. After answers follow [the studio guide](skills/kimframe/references/studio.md). Deliver the screenplay, visual cast and location sheets, storyboard, shot breakdown, coded 3D scene and preview. Run studio.py review and show the work. Ask whether to use MCP for video, keep the package or revise. End the turn. Only after a later yes use [the provider guide](skills/kimframe/references/providers.md) to verify and ask about the site, model, native quality, delivery size and takes. Keep upload and spending approvals separate.
 
 For code changes, use the Python standard library and C++20. Run the following from the repository root with FFmpeg, FFprobe and a compiler available.
 
