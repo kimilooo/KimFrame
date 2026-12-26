@@ -55,7 +55,31 @@ def prepare(root, request):
     selected = spec.get("shots", [row["shot"] for row in rows])
     require(isinstance(selected, list) and selected and selected == [
         row["shot"] for row in rows if row["shot"] in selected], "Invalid shot selection")
-    routes.validate(request, [(r["end"]-r["start"])/p["fps"] for r in rows if r["shot"] in selected])
+    # Count the actual approved still-image bindings. When a mode/transport limit
+    # is recorded, the packet must enumerate each selected shot, even if empty.
+    image_refs = request.get("extra", {}).get("image_refs")
+    if any(k in model for k in ("max_images", "max_total_media")):
+        require(isinstance(image_refs, dict) and set(image_refs) == set(selected),
+                "List ordered image_refs for every selected shot")
+    image_counts = []
+    if image_refs is not None:
+        require(isinstance(image_refs, dict) and set(image_refs) == set(selected),
+                "List ordered image_refs for every selected shot")
+        for shot in selected:
+            items = image_refs[shot]
+            require(isinstance(items, list), "Invalid image binding list")
+            seen = set()
+            for item in items:
+                require(isinstance(item, dict) and set(item) == {"value", "sha256"},
+                        "Expected image ID and SHA-256")
+                identifier = motion.identifier(item["value"])
+                require(identifier not in seen, "Duplicate image ID in shot")
+                require(isinstance(item["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", item["sha256"]),
+                        "Invalid image SHA-256")
+                seen.add(identifier)
+            image_counts.append(len(items))
+    routes.validate(request, [(r["end"]-r["start"])/p["fps"] for r in rows if r["shot"] in selected],
+                    preview_size=p["size"], image_counts=image_counts)
     proof = review(root)
     studio.match(root, proof, decision)
     proof["decision"] = digest(decision)

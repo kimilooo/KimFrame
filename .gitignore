@@ -32,3 +32,8 @@ interview.json
 reply.json
 brief.json
 film.json
+
+# Curated, explicitly approved showcase excerpts only.
+!examples/showcase/itia/finished-orbit.mp4
+!examples/showcase/nabu/finished-excerpt.mp4
+!examples/showcase/nabu/side-by-side.mp4

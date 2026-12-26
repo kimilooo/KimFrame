@@ -69,3 +69,35 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(select(self.model,{},c)["source"],[720,1280])
         with self.assertRaises(ValueError):
             select(self.model,{"delivery":[720,1280]},c)
+
+    def test_mode_selection_and_drift(self):
+        ref = dict(self.model, mode="reference")
+        edit = dict(self.model, mode="edit", max_videos=1)
+        self.assertEqual(len(menu([ref, edit], {})["choices"]), 2)
+        self.assertFalse(menu([edit], {"mode":"reference"})["choices"])
+        with self.assertRaises(ValueError):
+            select(edit, {}, self.choice)
+        choice = dict(self.choice, mode="edit")
+        self.assertEqual(select(edit, {}, choice)["mode"], "edit")
+        with self.assertRaises(ValueError):
+            select(ref, {}, choice)
+        with self.assertRaises(ValueError):
+            select(self.model, {}, choice)
+        self.assertFalse(menu([dict(self.model, max_total_media=0)], {})["choices"])
+
+    def test_independent_ref_bounds_and_media_cap(self):
+        model = dict(self.model, durations=[3,4,8.7,9,12],
+                     min_reference_seconds=4, max_single_reference_seconds=8.7,
+                     max_reference_seconds=30, max_images=20, max_total_media=20)
+        for needs in ({"shot_seconds":[3]}, {"shot_seconds":[9]},
+                      {"image_counts":[20]}, {"references":2, "image_counts":[19]}):
+            self.assertFalse(menu([model], needs)["choices"])
+        self.assertTrue(menu([model], {"shot_seconds":[4,8.7], "image_counts":[19,0]})["choices"])
+
+    def test_source_inherited_resolution(self):
+        model = dict(self.model, source_size_rule="inherits_input", mode="video_edit")
+        self.assertFalse(menu([model], {})["choices"])
+        self.assertFalse(menu([model], {"preview_size":[360,640]})["choices"])
+        needs = {"preview_size":[720,1280]}
+        self.assertTrue(menu([model], needs)["choices"])
+        self.assertEqual(select(model, needs, dict(self.choice, mode="video_edit"))["source"], [720,1280])

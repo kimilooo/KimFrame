@@ -49,3 +49,13 @@ class InstallTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 install.install(self.root, self.backup)
         self.assertTrue((self.target/"local-edit.txt").exists())
+
+    def test_named_agent_roots(self):
+        with patch("install.Path.home", return_value=self.root.parent):
+            self.assertEqual(install.agent_root("gemini"), self.root.parent / ".gemini/skills")
+            self.assertEqual(install.agent_root("claude"), self.root.parent / ".claude/skills")
+        self.assertEqual(install.agent_root("project", self.root.parent), self.root.parent / ".agents/skills")
+        with self.assertRaises(SystemExit):
+            install.agent_root("project")
+        with self.assertRaises(SystemExit):
+            install.agent_root("grok")

@@ -1,14 +1,31 @@
 """Install only KimFrame in a user-selected agent skill root. No network."""
 import argparse
 import filecmp
+import os
 import shutil
 import tempfile
 from pathlib import Path
 
 
+def agent_root(agent, project=None):
+    """Known local skill roots only; no account registration or config edits."""
+    home = Path.home()
+    if agent == "codex":
+        return Path(os.environ.get("CODEX_HOME") or home / ".codex") / "skills"
+    if agent == "gemini":
+        return home / ".gemini" / "skills"
+    if agent == "claude":
+        return home / ".claude" / "skills"
+    if agent == "project":
+        if project is None or not project.is_dir():
+            raise SystemExit("Provide an existing project directory with --project")
+        return project / ".agents" / "skills"
+    raise SystemExit("Unknown host; use --root for a verified custom directory")
+
+
 def install(root, update_backup=None):
     source = Path(__file__).resolve().parent / "skills" / "kimframe"
-    for required in ("SKILL.md", "scripts/scene.cpp", "scripts/kimframe.py", "scripts/intake.py", "references/interview.md",
+    for required in ("SKILL.md", "scripts/scene.cpp", "scripts/kimframe.py", "scripts/intake.py", "references/interview.md", "references/hosts.md",
                      "scripts/studio.py", "references/studio.md", "references/direction.md", "references/keeper.json"):
         if not (source / required).is_file():
             raise SystemExit("Incomplete checkout: " + required)
@@ -59,12 +76,17 @@ def install(root, update_backup=None):
     if update_backup is not None:
         print(f"Previous copy saved at {backup}")
     print(target / "SKILL.md")
-    print("For a new film, invoke $kimframe with your idea. Expect ten questions before design.")
+    print("Refresh your agent. Ask it to use KimFrame for a new idea; expect ten questions before design.")
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--root", type=Path, required=True, help="Parent directory for installed skills")
+    group = cli.add_mutually_exclusive_group(required=True)
+    group.add_argument("--root", type=Path, help="Parent directory for installed skills")
+    group.add_argument("--agent", choices=("codex", "gemini", "claude", "project"), help="Known local skill directory")
+    cli.add_argument("--project", type=Path, help="Existing workspace for --agent project")
     cli.add_argument("--update-backup", type=Path, help="Move the old copy here before installing")
     args = cli.parse_args()
-    install(args.root, args.update_backup)
+    if args.project is not None and args.agent != "project":
+        cli.error("--project requires --agent project")
+    install(args.root if args.root is not None else agent_root(args.agent, args.project), args.update_backup)

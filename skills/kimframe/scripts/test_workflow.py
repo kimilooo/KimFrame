@@ -205,6 +205,20 @@ class Integration(unittest.TestCase):
         with self.assertRaises(ValueError):
             handoff.prepare(self.root, self.r)
 
+    def test_reference_image_limits(self):
+        self.r["capabilities"].update(max_images=1, max_total_media=2)
+        with self.assertRaisesRegex(ValueError, "image_refs"):
+            handoff.prepare(self.root, self.r)
+        image = {"value": "image-1", "sha256": "a"*64}
+        self.r["extra"] = {"image_refs": {"shot-01": [image], "shot-02": []}}
+        self.assertEqual(len(handoff.prepare(self.root,self.r)["jobs"]), 2)
+        self.r["extra"]["image_refs"]["shot-01"].append(dict(image, value="image-2"))
+        with self.assertRaisesRegex(ValueError, "Too many reference images"):
+            handoff.prepare(self.root, self.r)
+        self.r["capabilities"]["max_images"] = 3
+        with self.assertRaisesRegex(ValueError, "Combined media count"):
+            handoff.prepare(self.root, self.r)
+
     def test_bad_timeline(self):
         path = self.root/"timeline.json"
         data = path.read_bytes()

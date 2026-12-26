@@ -17,6 +17,8 @@ A new subject and action can be the whole request. A short premise after install
 
 ## Route the task
 
+- For installations and host portability follow [references/hosts.md](references/hosts.md). Distinguish a skill loader from a model provider. Grok, Gemini, Muse and all other routes require verified host permissions; without a native loader explicitly read this file. Do not claim a cloud command ran without an executor.
+
 - For a new film, determine the execution host from trusted runtime information. Run `python3 -B scripts/kimframe.py doctor --host cloud` or use local or unknown. A cloud agent can control a local executor. Explain results and missing setup in the language of the user's first substantive request. Offer managed tools on a cloud worker when authorized. Avoid persistent installation on a user's device without consent. With no verified runtime continue with planning. Python 3.9+ can plan without a compiler.
 - Keep the ten questions creative. Defer video tool discovery, site, model, native quality, takes and pricing until the user sees the production book and independently asks to explore video. Preserve volunteered constraints. A connected tool never starts a job.
 - For revisions reuse the existing brief. Identify changed shots and dependencies. For text, grade, audio, export, timing, transitions and comparisons prefer editing existing authorized media. Never trigger a paid retry to fix delivery. Keep the final master off the generator.
