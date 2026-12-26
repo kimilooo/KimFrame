@@ -18,6 +18,18 @@ On Windows use `py -3` instead of `python3`, and quote paths with spaces. For up
 
 Run doctor against the installed scripts (not merely the checkout), confirm that start/answer and studio review/decide are available, and report the verified execution location. A cloud chat connected to a user's workstation is not automatically a cloud execution environment.
 
+## Cloud execution
+
+Treat the agent's cloud workspace as an alternative to a personal computer. With a verified shell or equivalent authorized executor, the same C++20 CPU renderer and FFmpeg delivery pipeline run remotely. An agent may read the private GitHub repo through an authorized connector and stage the skill/code in its writable cloud workspace even when it has no permanent skill installation. Never copy credentials into a workspace or prompt.
+
+1. Establish the actual execution location from trusted runtime information. A cloud chat can control a local computer; do not assume it is remote.
+2. In the fetched checkout, run `python3 -B skills/kimframe/scripts/kimframe.py doctor --host cloud` and report actual tool, compiler and encoder checks. Use existing cloud tools or obtain permission for missing dependencies. No installation on the user's device is necessary in this mode.
+3. Use a separate writable production directory in the cloud. Run the interview, prepare the production book, render the C++ motion references, screen them and wait for approval before any external provider work.
+4. Download approved generated footage into the authorized production workspace when available; edit, mix, grade, compare and package the final master there. Do not send a final master back to a generator just to deliver it.
+5. Verify the export and supported download or backup mechanism. Explain cloud quotas and temporary storage limitations, and do not claim long-term persistence if it is unverified. Keep job records and the spend ledger in a persistent authorized project location before paid submission; stop if persistence cannot be verified.
+
+Cloud execution is not proof of access to a video model or an MCP server. External reference transfers and spending still require their own permissions. If only a chat interface is available, provide planning and handoff instructions without claiming to have rendered or exported files.
+
 ## Chat, hosted agents, and Grok
 
 For ChatGPT, Gemini web/app, Grok chat, Claude web/app, or another hosted agent, use its supported skill import if it has one. Otherwise provide the repository through authorized GitHub access or the complete skill folder as an attachment. A native installation cannot be claimed without verifying the host actually recognizes it. If there is no shell, the agent can conduct the interview, prepare the script and plan, and hand the private project to an authorized worker; it cannot claim to have rendered the C++ preview.

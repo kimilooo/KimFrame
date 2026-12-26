@@ -7,6 +7,8 @@
 
 **Direct before you generate.** KimFrame gives AI agents a filmmaking workflow rather than a one-shot prompt. It turns an idea into a screenplay, illustrated production book, coded camera and scene preview, then optionally sends approved motion references to a compatible video provider. Blender and a GPU are not required for its lightweight CPU preview.
 
+**Run entirely in your agent's cloud workspace or on your own computer.** With an authorized cloud execution environment, the agent can run the C++ renderer, generate previews, edit footage, and export an MP4 without installing filmmaking software on your device. Your device only needs to access the agent and download the result. Cloud execution and paid AI generation are separate capabilities.
+
 [Start a film](#start-a-film) · [Install on your agent](#install) · [See the films](examples/showcase/README.md) · [Full technical handbook](docs/production-workflow.md)
 
 ## A little cinema
@@ -42,6 +44,20 @@ These are compact excerpts from real productions, not canned demo outputs. The v
 7. **Editor:** assembles licensed or authorized footage/audio, sets rhythm, transitions, sound, typography and grade, checks decoding and delivers a master locally or in an authorized cloud workspace.
 
 The renderer uses simple geometric shapes and keyframed motion. It does not simulate detailed facial acting, cloth or photorealistic sets. Finished cinematic imagery comes from your actual authorized assets, compositing or a compatible generation service. The skill coordinates those tools; the offline CLI performs the deterministic checks and rendering.
+
+## Run in the cloud or locally
+
+| Execution option | What you need |
+| --- | --- |
+| **Agent cloud workspace** | An agent with authorized repository access, a writable cloud executor, Python, a C++20 compiler, FFmpeg and FFprobe. The agent runs and checks the project there; your personal computer is not used for rendering. |
+| **Local workspace** | The same lightweight tools installed on your own computer. |
+| **Chat-only agent** | Plan and direct in chat; move the project to an authorized executor for real rendering and delivery. |
+
+To use cloud execution, give your agent this instruction:
+
+> Run KimFrame in your own authorized cloud execution workspace, not on my device. Fetch the private repository, verify your runtime with `doctor --host cloud`, keep the working media in that workspace, and handle rendering, editing, and final export there. If a required tool is missing, explain the limitation and ask before making persistent changes. Ask the ten creative questions first; do not transmit media to another provider or purchase generation without my separate permission.
+
+The cloud worker must have the necessary tools, storage and permissions. A browser-only chat is not necessarily a cloud executor. Cloud compute limits, storage retention and provider charges may vary. Return verified, downloadable files and allow the user to keep a backup before temporary storage expires. See the [cloud execution guide](skills/kimframe/references/hosts.md#cloud-execution).
 
 ## Install
 
