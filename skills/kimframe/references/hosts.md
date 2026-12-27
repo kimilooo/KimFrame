@@ -20,7 +20,7 @@ Run doctor against the installed scripts (not merely the checkout), confirm that
 
 ## Cloud execution
 
-Treat the agent's cloud workspace as an alternative to a personal computer. With a verified shell or equivalent authorized executor, the same C++20 CPU renderer and FFmpeg delivery pipeline run remotely. An agent may read the private GitHub repo through an authorized connector and stage the skill/code in its writable cloud workspace even when it has no permanent skill installation. Never copy credentials into a workspace or prompt.
+Treat the agent's cloud workspace as an alternative to a personal computer. With a verified shell or equivalent authorized executor, the same C++20 CPU renderer and FFmpeg delivery pipeline run remotely. An agent may read the public GitHub repository through a supported connector and stage the skill/code in its writable cloud workspace even when it has no permanent skill installation. Never copy credentials into a workspace or prompt.
 
 1. Establish the actual execution location from trusted runtime information. A cloud chat can control a local computer; do not assume it is remote.
 2. In the fetched checkout, run `python3 -B skills/kimframe/scripts/kimframe.py doctor --host cloud` and report actual tool, compiler and encoder checks. Use existing cloud tools or obtain permission for missing dependencies. No installation on the user's device is necessary in this mode.

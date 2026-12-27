@@ -32,13 +32,13 @@ A working installation should first present ten questions in chat. No screenplay
 
 ## Install with an agent
 
-Give the following message to an agent with read access to this private repository. Choose a workspace where it can run commands. For a planning-only host, give it the instructions and keep the rendering step on a separate worker.
+Give the following message to an agent that can read this public repository. Choose a workspace where it can run commands. For a planning-only host, give it the instructions and keep the rendering step on a separate worker.
 
 > Install KimFrame from https://github.com/kimilooo/KimFrame using my existing authorized GitHub connection. Read README.md, AGENTS.md and skills/kimframe/SKILL.md first. Check the actual execution host. Use the supported personal skill installer if available, or copy only skills/kimframe to your configured skill root. Preserve existing installations and report conflicts. Run doctor on the installed copy. Verify that kimframe.py lists start and answer, and studio.py lists review and decide. Report the installed path and missing tools, then show me how to start a new film. If I supplied an idea, ask the ten questions and wait. Do not render a sample unless I explicitly ask for one. Do not upload media, buy credits or start a provider job.
 
 ### Clone and check requirements
 
-Use an account with repository read access. Use the existing Git credential manager or SSH agent. Keep access tokens out of chat and clone URLs.
+Cloning the public repository does not require an account or token. For authenticated Git operations, use the existing Git credential manager or SSH agent. Keep access tokens out of chat and clone URLs.
 
 ```sh
 git clone https://github.com/kimilooo/KimFrame.git
@@ -78,7 +78,7 @@ Check for `kimframe/SKILL.md` under the selected root. Refresh skill discovery i
 
 ### Cloud and managed agents
 
-1. Give the workspace read access to this repository. Use its supported skill import or personal installation workflow for the folder `skills/kimframe`. If the workspace is disposable, keep the repository connected and read that directory at the start of each session.
+1. Fetch the public repository into the workspace. Use its supported skill import or personal installation workflow for the folder `skills/kimframe`. If the workspace is disposable, keep the repository connected and read that directory at the start of each session.
 2. Run doctor with `--host cloud` when the worker is verified to be remote. A remote chat can still be controlling your laptop. Use `--host unknown` when uncertain. Unknown selects planning only.
 3. Check that the result includes a compiler, h264 and decoded set to true. If tools are missing, provision them only in an authorized worker or run the plan elsewhere. The agent should explain missing tools before asking the creative questions.
 4. Keep the working folder, upload receipts and reservation ledger in private durable storage. Do not use a fresh empty ledger when resuming a job.

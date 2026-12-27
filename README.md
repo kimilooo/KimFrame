@@ -49,19 +49,19 @@ The renderer uses simple geometric shapes and keyframed motion. It does not simu
 
 | Execution option | What you need |
 | --- | --- |
-| **Agent cloud workspace** | An agent with authorized repository access, a writable cloud executor, Python, a C++20 compiler, FFmpeg and FFprobe. The agent runs and checks the project there; your personal computer is not used for rendering. |
+| **Agent cloud workspace** | An agent with access to the public repository, a writable cloud executor, Python, a C++20 compiler, FFmpeg and FFprobe. The agent runs and checks the project there; your personal computer is not used for rendering. |
 | **Local workspace** | The same lightweight tools installed on your own computer. |
 | **Chat-only agent** | Plan and direct in chat; move the project to an authorized executor for real rendering and delivery. |
 
 To use cloud execution, give your agent this instruction:
 
-> Run KimFrame in your own authorized cloud execution workspace, not on my device. Fetch the private repository, verify your runtime with `doctor --host cloud`, keep the working media in that workspace, and handle rendering, editing, and final export there. If a required tool is missing, explain the limitation and ask before making persistent changes. Ask the ten creative questions first; do not transmit media to another provider or purchase generation without my separate permission.
+> Run KimFrame in your own authorized cloud execution workspace, not on my device. Fetch the public repository, verify your runtime with `doctor --host cloud`, keep the working media in that workspace, and handle rendering, editing, and final export there. If a required tool is missing, explain the limitation and ask before making persistent changes. Ask the ten creative questions first; do not transmit media to another provider or purchase generation without my separate permission.
 
 The cloud worker must have the necessary tools, storage and permissions. A browser-only chat is not necessarily a cloud executor. Cloud compute limits, storage retention and provider charges may vary. Return verified, downloadable files and allow the user to keep a backup before temporary storage expires. See the [cloud execution guide](skills/kimframe/references/hosts.md#cloud-execution).
 
 ## Install
 
-The repository is private. Use existing authorized access; do not paste access tokens into chat.
+The repository is public. Clone it directly without repository credentials. Keep provider API keys and other credentials out of chat.
 
 ```sh
 git clone https://github.com/kimilooo/KimFrame.git
@@ -84,7 +84,7 @@ Windows: use `py -3` instead of `python3`. Reload the skill loader. For detailed
 
 ### Let your agent install it
 
-> Install KimFrame from https://github.com/kimilooo/KimFrame using my authorized repository access. Read README.md, AGENTS.md and skills/kimframe/SKILL.md. Detect the actual host and install only to its supported skill root. Verify doctor and start/answer, review/decide. Explain how I start my film. Preserve prior installations. Do not run a demo or spend credits unless I explicitly request it.
+> Install KimFrame from https://github.com/kimilooo/KimFrame from the public repository. Read README.md, AGENTS.md and skills/kimframe/SKILL.md. Detect the actual host and install only to its supported skill root. Verify doctor and start/answer, review/decide. Explain how I start my film. Preserve prior installations. Do not run a demo or spend credits unless I explicitly request it.
 
 ## Start a film
 
