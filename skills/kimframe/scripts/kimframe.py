@@ -72,7 +72,8 @@ def render(p,s,exe,folder):
 
     ff=['ffmpeg','-nostdin','-loglevel','error']
     with sp.Popen([str(exe)],stdin=sp.PIPE,stdout=sp.PIPE,env={**os.environ,'OMP_NUM_THREADS':'4'}) as r:
-        enc=sp.Popen(ff+['-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(p['fps']),'-i','-','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','reference.mp4'],stdin=r.stdout,cwd=folder)
+        # B-frames let MP4 round a clip's duration down to whole milliseconds, which shifts the next shot in the concat.
+        enc=sp.Popen(ff+['-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(p['fps']),'-i','-','-c:v','libx264','-crf','16','-bf','0','-pix_fmt','yuv420p','reference.mp4'],stdin=r.stdout,cwd=folder)
         r.stdout.close()
         try:
             with r.stdin:
