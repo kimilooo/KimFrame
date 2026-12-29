@@ -57,6 +57,16 @@ class FilmTests(unittest.TestCase):
                             str(path.parent/'repeated')],cwd=t,check=True)
             self.assertEqual((path/'camera.json').read_bytes(),
                              (path.parent/'repeated/camera.json').read_bytes())
+    def test_fractional_millisecond_shots(self):
+        # 13 frames at 30 fps is 433.33 ms. A clip duration rounded to 433 ms shifts the next shot.
+        with tempfile.TemporaryDirectory() as t:
+            path=Path(t)/'out'
+            self.p.update(size=[64,64],fps=30,total_frames=17)
+            for s,n in zip(self.p['shots'],(13,4)): s['frames']=n
+            from test_intake import answered
+            brief=answered(Path(t)/"brief", self.p)
+            k.build(self.p,path,brief=brief)
+            k.media.verify(path/'preview.mp4',[64,64],17,30,False)
 
 class ArtTests(unittest.TestCase):
     def setUp(self):
